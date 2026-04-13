@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+/* ── Design tokens ─────────────────────────────────────── */
+@theme {
+  /* Fonts */
+  --font-sans: "IBM Plex Sans", sans-serif;
+  --font-display: "DM Serif Display", serif;
+
+  /* Core palette — generates bg-*, text-*, border-* utilities */
+  --color-navy:         #1B3A6B;
+  --color-navy-light:   #E8EDF5;
+  --color-gold:         #C8952A;
+  --color-gold-light:   #FDF3DC;
+  --color-surface:      #F7F8FA;
+  --color-card:         #FFFFFF;
+  --color-divider:      #E2E6ED;
+  --color-ink:          #0F1C2E;
+  --color-slate:        #5A6A7E;
+  --color-muted:        #9BAABB;
+  --color-ok:           #1A7A4A;
+  --color-ok-light:     #E6F4ED;
+  --color-amber:        #B45E0C;
+  --color-amber-light:  #FDF0E4;
+  --color-risk:         #C0392B;
+  --color-risk-light:   #FDECEA;
+}
+
+/* ── Spec-named aliases (for direct CSS var() references) ─ */
+:root {
+  --color-primary:        #1B3A6B;
+  --color-primary-light:  #E8EDF5;
+  --color-accent:         #C8952A;
+  --color-accent-light:   #FDF3DC;
+  --color-surface:        #F7F8FA;
+  --color-surface-card:   #FFFFFF;
+  --color-border:         #E2E6ED;
+  --color-text-primary:   #0F1C2E;
+  --color-text-secondary: #5A6A7E;
+  --color-text-muted:     #9BAABB;
+  --color-success:        #1A7A4A;
+  --color-success-light:  #E6F4ED;
+  --color-warning:        #B45E0C;
+  --color-warning-light:  #FDF0E4;
+  --color-danger:         #C0392B;
+  --color-danger-light:   #FDECEA;
+}
+
+/* ── Base ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  font-family: "IBM Plex Sans", sans-serif;
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Page transition ───────────────────────────────────── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0);   }
+}
+
+.page-enter {
+  animation: fadeSlideUp 200ms ease-out both;
+}
+
+/* ── Form shake (validation error) ────────────────────── */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-6px); }
+  40%       { transform: translateX(6px); }
+  60%       { transform: translateX(-4px); }
+  80%       { transform: translateX(4px); }
+}
+
+.shake {
+  animation: shake 300ms ease-in-out both;
+}
+
+/* ── Sidebar active bar ────────────────────────────────── */
+@keyframes slideInBar {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+.nav-active-bar {
+  animation: slideInBar 150ms ease-out both;
+}

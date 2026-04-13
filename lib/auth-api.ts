@@ -10,8 +10,18 @@ export interface AuthTokens {
   refresh_token: string;
 }
 
-export async function login(credentials: LoginCredentials): Promise<AuthTokens> {
-  const { data } = await apiClient.post<AuthTokens>("/auth/login", credentials);
+export interface LoginResponse extends AuthTokens {
+  user: {
+    id: string;
+    username: string;
+    fullName: string;
+    role: string;
+    organizationId: string | null;
+  };
+}
+
+export async function login(credentials: LoginCredentials): Promise<LoginResponse> {
+  const { data } = await apiClient.post<LoginResponse>("/auth/login", credentials);
   return data;
 }
 

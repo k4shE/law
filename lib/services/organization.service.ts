@@ -1,4 +1,4 @@
-import { MOCK_ORGANIZATIONS } from "@/lib/mock/organizations";
+import apiClient from "@/lib/api-client";
 import type { Organization } from "@/components/organization/OrganizationList";
 
 export interface OrgFilters {
@@ -7,33 +7,28 @@ export interface OrgFilters {
 }
 
 export async function listOrganizations(filters: OrgFilters = {}): Promise<Organization[]> {
-  let items = [...MOCK_ORGANIZATIONS];
-  if (filters.active !== undefined) items = items.filter((o) => o.active === filters.active);
-  if (filters.search) {
-    const s = filters.search.toLowerCase();
-    items = items.filter((o) => o.name.toLowerCase().includes(s) || o.code.toLowerCase().includes(s));
-  }
-  return items;
+  const params: Record<string, string> = {};
+  if (filters.search) params.search = filters.search;
+  if (filters.active !== undefined) params.active = String(filters.active);
+  const { data } = await apiClient.get<Organization[]>("/organizations", { params });
+  return data;
 }
 
 export async function getOrganization(id: string): Promise<Organization | null> {
-  return MOCK_ORGANIZATIONS.find((o) => o.id === id) ?? null;
+  const { data } = await apiClient.get<Organization>(`/organizations/${id}`);
+  return data;
 }
 
-export async function createOrganization(data: Omit<Organization, "id">): Promise<Organization> {
-  const org: Organization = { ...data, id: String(Date.now()) };
-  MOCK_ORGANIZATIONS.push(org);
-  return org;
+export async function createOrganization(dto: Omit<Organization, "id">): Promise<Organization> {
+  const { data } = await apiClient.post<Organization>("/organizations", dto);
+  return data;
 }
 
-export async function updateOrganization(id: string, data: Partial<Organization>): Promise<Organization> {
-  const idx = MOCK_ORGANIZATIONS.findIndex((o) => o.id === id);
-  if (idx === -1) throw new Error("Organization not found");
-  MOCK_ORGANIZATIONS[idx] = { ...MOCK_ORGANIZATIONS[idx], ...data };
-  return MOCK_ORGANIZATIONS[idx];
+export async function updateOrganization(id: string, dto: Partial<Organization>): Promise<Organization> {
+  const { data } = await apiClient.patch<Organization>(`/organizations/${id}`, dto);
+  return data;
 }
 
 export async function deleteOrganization(id: string): Promise<void> {
-  const idx = MOCK_ORGANIZATIONS.findIndex((o) => o.id === id);
-  if (idx !== -1) MOCK_ORGANIZATIONS.splice(idx, 1);
+  await apiClient.delete(`/organizations/${id}`);
 }

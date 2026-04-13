@@ -20,10 +20,18 @@ export default function LoginPage() {
     }
     setLoading(true);
     try {
-      // TODO: replace with real API — login() from lib/auth-api.ts
+      const { login } = await import("@/lib/auth-api");
+      const resp = await login({ username, password });
       setAuth(
-        { id: "1", username, fullName: username, role: "admin", organizationId: "1" },
-        "dev-token"
+        {
+          id: resp.user.id,
+          username: resp.user.username,
+          fullName: resp.user.fullName,
+          role: resp.user.role as import("@/lib/auth-store").UserRole,
+          organizationId: resp.user.organizationId ?? "",
+        },
+        resp.access_token,
+        resp.refresh_token
       );
       const next =
         typeof router.query.next === "string" ? router.query.next : "/dashboard";

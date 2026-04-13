@@ -1,6 +1,46 @@
-import { MOCK_VIOLATIONS, type ViolationRecord } from "@/lib/mock/violations";
+import apiClient from "@/lib/api-client";
 
-export type { ViolationRecord };
+export interface ViolationRecord {
+  id: string;
+  inspectedOrg: string;
+  orgId: string;
+  offenderPosition: string;
+  offenderName: string;
+  summary: string;
+  amount: number;
+  violatedLaw: string;
+  article: string;
+  orgComment: string;
+  proposedAction: string;
+  teamComment: string;
+  inspectionId?: string;
+  year: number;
+  organization?: { id: string; name: string; code: string };
+}
+
+interface ApiViolation {
+  id: string;
+  orgId: string;
+  offenderPosition: string;
+  offenderName: string;
+  summary: string;
+  amount: number;
+  violatedLaw: string;
+  article: string;
+  orgComment: string;
+  proposedAction: string;
+  teamComment: string;
+  inspectionId?: string;
+  year: number;
+  organization?: { id: string; name: string; code: string };
+}
+
+function toRecord(api: ApiViolation): ViolationRecord {
+  return {
+    ...api,
+    inspectedOrg: api.organization?.name ?? api.orgId,
+  };
+}
 
 export interface ViolationFilters {
   year?: number;
@@ -13,52 +53,44 @@ export interface ViolationFilters {
 export interface ViolationListResult {
   items: ViolationRecord[];
   total: number;
+  page: number;
+  pageSize: number;
 }
 
 export async function listViolations(filters: ViolationFilters = {}): Promise<ViolationListResult> {
-  let items = [...MOCK_VIOLATIONS];
+  const params: Record<string, string> = {};
+  if (filters.year)     params.year     = String(filters.year);
+  if (filters.orgId)    params.orgId    = filters.orgId;
+  if (filters.search)   params.search   = filters.search;
+  if (filters.page)     params.page     = String(filters.page);
+  if (filters.pageSize) params.pageSize = String(filters.pageSize);
 
-  if (filters.year)  items = items.filter((v) => v.year === filters.year);
-  if (filters.orgId) items = items.filter((v) => v.orgId === filters.orgId);
-  if (filters.search) {
-    const s = filters.search.toLowerCase();
-    items = items.filter(
-      (v) =>
-        v.inspectedOrg.toLowerCase().includes(s) ||
-        v.summary.toLowerCase().includes(s) ||
-        v.offenderName.toLowerCase().includes(s)
-    );
-  }
-
-  const total = items.length;
-  const page = filters.page ?? 1;
-  const pageSize = filters.pageSize ?? 20;
-  return { items: items.slice((page - 1) * pageSize, page * pageSize), total };
+  const { data } = await apiClient.get<{ items: ApiViolation[]; total: number; page: number; pageSize: number }>(
+    "/violations", { params }
+  );
+  return { ...data, items: data.items.map(toRecord) };
 }
 
 export async function getViolation(id: string): Promise<ViolationRecord | null> {
-  return MOCK_VIOLATIONS.find((v) => v.id === id) ?? null;
+  const { data } = await apiClient.get<ApiViolation>(`/violations/${id}`);
+  return toRecord(data);
 }
 
 export async function createViolation(
-  data: Omit<ViolationRecord, "id">
+  dto: Omit<ViolationRecord, "id" | "inspectedOrg" | "organization">
 ): Promise<ViolationRecord> {
-  const v: ViolationRecord = { ...data, id: `v-${Date.now()}` };
-  MOCK_VIOLATIONS.push(v);
-  return v;
+  const { data } = await apiClient.post<ApiViolation>("/violations", dto);
+  return toRecord(data);
 }
 
 export async function updateViolation(
   id: string,
-  data: Partial<ViolationRecord>
+  dto: Partial<Omit<ViolationRecord, "inspectedOrg" | "organization">>
 ): Promise<ViolationRecord> {
-  const idx = MOCK_VIOLATIONS.findIndex((v) => v.id === id);
-  if (idx === -1) throw new Error("Violation not found");
-  MOCK_VIOLATIONS[idx] = { ...MOCK_VIOLATIONS[idx], ...data };
-  return MOCK_VIOLATIONS[idx];
+  const { data } = await apiClient.patch<ApiViolation>(`/violations/${id}`, dto);
+  return toRecord(data);
 }
 
 export async function deleteViolation(id: string): Promise<void> {
-  const idx = MOCK_VIOLATIONS.findIndex((v) => v.id === id);
-  if (idx !== -1) MOCK_VIOLATIONS.splice(idx, 1);
+  await apiClient.delete(`/violations/${id}`);
 }

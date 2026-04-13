@@ -2,8 +2,9 @@ import { useRouter } from "next/router";
 import { useAuthStore } from "@/lib/auth-store";
 import { useFilterStore, YEAR_OPTIONS } from "@/lib/filter-store";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Download } from "lucide-react";
+import { Search, Download, LogOut } from "lucide-react";
 import { listOrganizations } from "@/lib/services/organization.service";
+import { logout as apiLogout } from "@/lib/auth-api";
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
@@ -29,9 +30,17 @@ const PILL_SELECT: React.CSSProperties = {
 };
 
 export default function Header() {
-  const { pathname } = useRouter();
+  const router = useRouter();
+  const { pathname } = router;
   const user = useAuthStore((s) => s.user);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
   const { year, orgId, setYear, setOrgId } = useFilterStore();
+
+  async function handleLogout() {
+    try { await apiLogout(); } catch { /* ignore */ }
+    clearAuth();
+    router.replace("/login");
+  }
 
   const { data: orgs = [] } = useQuery({
     queryKey: ["organizations"],
@@ -44,8 +53,7 @@ export default function Header() {
     alert("Экспорт хийж байна...");
   }
 
-  // Suppress unused warning — pathname used for potential future breadcrumb
-  void pathname;
+  void pathname; // reserved for breadcrumb
 
   return (
     <header
@@ -185,28 +193,57 @@ export default function Header() {
           Экспорт
         </button>
 
-        {/* Avatar */}
+        {/* Avatar + logout */}
         {user && (
-          <div
-            title={user.fullName}
-            style={{
-              width: 34,
-              height: 34,
-              borderRadius: "50%",
-              backgroundColor: "var(--color-primary)",
-              color: "#fff",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 12,
-              fontWeight: 600,
-              fontFamily: '"IBM Plex Sans", sans-serif',
-              cursor: "default",
-              flexShrink: 0,
-              border: "2px solid var(--color-primary-light)",
-            }}
-          >
-            {initials(user.fullName)}
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div
+              title={user.fullName}
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: "50%",
+                backgroundColor: "var(--color-primary)",
+                color: "#fff",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 12,
+                fontWeight: 600,
+                fontFamily: '"IBM Plex Sans", sans-serif',
+                cursor: "default",
+                flexShrink: 0,
+                border: "2px solid var(--color-primary-light)",
+              }}
+            >
+              {initials(user.fullName)}
+            </div>
+            <button
+              onClick={handleLogout}
+              title="Гарах"
+              style={{
+                width: 34,
+                height: 34,
+                border: "1px solid var(--color-border)",
+                borderRadius: "50%",
+                backgroundColor: "#fff",
+                color: "var(--color-text-muted)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                flexShrink: 0,
+              }}
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--color-danger)";
+                (e.currentTarget as HTMLButtonElement).style.color = "var(--color-danger)";
+              }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--color-border)";
+                (e.currentTarget as HTMLButtonElement).style.color = "var(--color-text-muted)";
+              }}
+            >
+              <LogOut size={14} />
+            </button>
           </div>
         )}
       </div>

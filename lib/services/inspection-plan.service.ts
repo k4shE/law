@@ -1,6 +1,20 @@
-import { MOCK_INSPECTION_PLANS, type InspectionPlanRecord } from "@/lib/mock/inspection-plans";
+import apiClient from "@/lib/api-client";
 
-export type { InspectionPlanRecord };
+export interface InspectionPlanRecord {
+  id: string;
+  number: string;
+  category: "planned" | "unplanned" | "preventive" | "performance";
+  subject: string;
+  scope: string;
+  startDate: string;
+  endDate: string;
+  responsibleUnit: string;
+  note?: string;
+  orgId: string;
+  year: number;
+  completionPct: number;
+  organization?: { id: string; name: string; code: string };
+}
 
 export interface PlanFilters {
   year?: number;
@@ -14,50 +28,43 @@ export interface PlanFilters {
 export interface PlanListResult {
   items: InspectionPlanRecord[];
   total: number;
+  page: number;
+  pageSize: number;
 }
 
 export async function listInspectionPlans(filters: PlanFilters = {}): Promise<PlanListResult> {
-  let items = [...MOCK_INSPECTION_PLANS];
+  const params: Record<string, string> = {};
+  if (filters.year)     params.year     = String(filters.year);
+  if (filters.orgId)    params.orgId    = filters.orgId;
+  if (filters.category) params.category = filters.category;
+  if (filters.search)   params.search   = filters.search;
+  if (filters.page)     params.page     = String(filters.page);
+  if (filters.pageSize) params.pageSize = String(filters.pageSize);
 
-  if (filters.year)     items = items.filter((p) => p.year === filters.year);
-  if (filters.orgId)    items = items.filter((p) => p.orgId === filters.orgId);
-  if (filters.category) items = items.filter((p) => p.category === filters.category);
-  if (filters.search) {
-    const s = filters.search.toLowerCase();
-    items = items.filter(
-      (p) => p.subject.toLowerCase().includes(s) || p.responsibleUnit.toLowerCase().includes(s)
-    );
-  }
-
-  const total = items.length;
-  const page = filters.page ?? 1;
-  const pageSize = filters.pageSize ?? 20;
-  return { items: items.slice((page - 1) * pageSize, page * pageSize), total };
+  const { data } = await apiClient.get<PlanListResult>("/inspection-plans", { params });
+  return data;
 }
 
 export async function getInspectionPlan(id: string): Promise<InspectionPlanRecord | null> {
-  return MOCK_INSPECTION_PLANS.find((p) => p.id === id) ?? null;
+  const { data } = await apiClient.get<InspectionPlanRecord>(`/inspection-plans/${id}`);
+  return data;
 }
 
 export async function createInspectionPlan(
-  data: Omit<InspectionPlanRecord, "id">
+  dto: Omit<InspectionPlanRecord, "id" | "organization">
 ): Promise<InspectionPlanRecord> {
-  const plan: InspectionPlanRecord = { ...data, id: `ip-${Date.now()}` };
-  MOCK_INSPECTION_PLANS.push(plan);
-  return plan;
+  const { data } = await apiClient.post<InspectionPlanRecord>("/inspection-plans", dto);
+  return data;
 }
 
 export async function updateInspectionPlan(
   id: string,
-  data: Partial<InspectionPlanRecord>
+  dto: Partial<InspectionPlanRecord>
 ): Promise<InspectionPlanRecord> {
-  const idx = MOCK_INSPECTION_PLANS.findIndex((p) => p.id === id);
-  if (idx === -1) throw new Error("Inspection plan not found");
-  MOCK_INSPECTION_PLANS[idx] = { ...MOCK_INSPECTION_PLANS[idx], ...data };
-  return MOCK_INSPECTION_PLANS[idx];
+  const { data } = await apiClient.patch<InspectionPlanRecord>(`/inspection-plans/${id}`, dto);
+  return data;
 }
 
 export async function deleteInspectionPlan(id: string): Promise<void> {
-  const idx = MOCK_INSPECTION_PLANS.findIndex((p) => p.id === id);
-  if (idx !== -1) MOCK_INSPECTION_PLANS.splice(idx, 1);
+  await apiClient.delete(`/inspection-plans/${id}`);
 }

@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useState } from "react";
+import { useRouter } from "next/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
 import { useGridViewPreference } from "@/lib/useGridViewPreference";
@@ -14,18 +15,15 @@ import ConfirmDeleteModal from "@/components/common/ConfirmDeleteModal";
 import OrganizationList from "@/components/organization/OrganizationList";
 import OrganizationGrid from "@/components/organization/OrganizationGrid";
 import OrganizationEmptyState from "@/components/organization/OrganizationEmptyState";
-import CreateOrganization from "@/components/organization/CreateOrganization";
-import EditOrganization from "@/components/organization/EditOrganization";
 
 const PAGE_SIZE = 20;
 
 function OrganizationIndexPage() {
+  const router = useRouter();
   const qc = useQueryClient();
   const [view, setView] = useGridViewPreference("organization");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<Organization | null>(null);
   const [deleting, setDeleting] = useState<Organization | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -61,7 +59,7 @@ function OrganizationIndexPage() {
           <>
             <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
             <ViewToggle view={view} onChange={setView} />
-            <AddButton label="Байгууллага нэмэх" onClick={() => setCreating(true)} />
+            <AddButton label="Байгууллага нэмэх" onClick={() => router.push("/organization/new")} />
           </>
         }
       />
@@ -70,12 +68,20 @@ function OrganizationIndexPage() {
         {isLoading ? (
           <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>Ачааллаж байна...</div>
         ) : items.length === 0 ? (
-          <OrganizationEmptyState onCreate={() => setCreating(true)} />
+          <OrganizationEmptyState onCreate={() => router.push("/organization/new")} />
         ) : view === "list" ? (
-          <OrganizationList items={items} onEdit={setEditing} onDelete={setDeleting} />
+          <OrganizationList
+            items={items}
+            onEdit={(item) => router.push(`/organization/${item.id}`)}
+            onDelete={setDeleting}
+          />
         ) : (
           <div style={{ padding: 20 }}>
-            <OrganizationGrid items={items} onEdit={setEditing} onDelete={setDeleting} />
+            <OrganizationGrid
+              items={items}
+              onEdit={(item) => router.push(`/organization/${item.id}`)}
+              onDelete={setDeleting}
+            />
           </div>
         )}
       </div>
@@ -84,19 +90,6 @@ function OrganizationIndexPage() {
         <PaginationBar page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       )}
 
-      {creating && (
-        <CreateOrganization
-          onClose={() => setCreating(false)}
-          onCreated={() => qc.invalidateQueries({ queryKey: ["organizations"] })}
-        />
-      )}
-      {editing && (
-        <EditOrganization
-          item={editing}
-          onClose={() => setEditing(null)}
-          onUpdated={() => qc.invalidateQueries({ queryKey: ["organizations"] })}
-        />
-      )}
       {deleting && (
         <ConfirmDeleteModal
           itemName={deleting.name}

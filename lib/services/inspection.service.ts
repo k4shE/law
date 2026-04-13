@@ -1,6 +1,48 @@
-import { MOCK_INSPECTIONS, type InspectionRecord } from "@/lib/mock/inspections";
+import apiClient from "@/lib/api-client";
 
-export type { InspectionRecord };
+export interface InspectionRecord {
+  id: string;
+  inspectedOrg: string;
+  orgId: string;
+  type: "planned" | "unplanned" | "preventive" | "performance";
+  subject: string;
+  startDate: string;
+  endDate: string;
+  teamLeader: string;
+  members: string[];
+  secretary: string;
+  violationCount: number;
+  violationAmount: number;
+  resolution: string;
+  year: number;
+  organization?: { id: string; name: string; code: string };
+}
+
+// Shape returned by the backend (orgId is in organization.id)
+interface ApiInspection {
+  id: string;
+  orgId: string;
+  type: string;
+  subject: string;
+  startDate: string;
+  endDate: string;
+  teamLeader: string;
+  members: string[];
+  secretary: string;
+  violationCount: number;
+  violationAmount: number;
+  resolution: string;
+  year: number;
+  organization?: { id: string; name: string; code: string };
+}
+
+function toRecord(api: ApiInspection): InspectionRecord {
+  return {
+    ...api,
+    inspectedOrg: api.organization?.name ?? api.orgId,
+    type: api.type as InspectionRecord["type"],
+  };
+}
 
 export interface InspectionFilters {
   year?: number;
@@ -14,55 +56,45 @@ export interface InspectionFilters {
 export interface InspectionListResult {
   items: InspectionRecord[];
   total: number;
+  page: number;
+  pageSize: number;
 }
 
-export async function listInspections(
-  filters: InspectionFilters = {}
-): Promise<InspectionListResult> {
-  let items = [...MOCK_INSPECTIONS];
+export async function listInspections(filters: InspectionFilters = {}): Promise<InspectionListResult> {
+  const params: Record<string, string> = {};
+  if (filters.year)     params.year     = String(filters.year);
+  if (filters.orgId)    params.orgId    = filters.orgId;
+  if (filters.type)     params.type     = filters.type;
+  if (filters.search)   params.search   = filters.search;
+  if (filters.page)     params.page     = String(filters.page);
+  if (filters.pageSize) params.pageSize = String(filters.pageSize);
 
-  if (filters.year)  items = items.filter((i) => i.year === filters.year);
-  if (filters.orgId) items = items.filter((i) => i.orgId === filters.orgId);
-  if (filters.type)  items = items.filter((i) => i.type === filters.type);
-  if (filters.search) {
-    const s = filters.search.toLowerCase();
-    items = items.filter(
-      (i) =>
-        i.inspectedOrg.toLowerCase().includes(s) ||
-        i.subject.toLowerCase().includes(s) ||
-        i.teamLeader.toLowerCase().includes(s)
-    );
-  }
-
-  const total = items.length;
-  const page = filters.page ?? 1;
-  const pageSize = filters.pageSize ?? 20;
-  return { items: items.slice((page - 1) * pageSize, page * pageSize), total };
+  const { data } = await apiClient.get<{ items: ApiInspection[]; total: number; page: number; pageSize: number }>(
+    "/inspections", { params }
+  );
+  return { ...data, items: data.items.map(toRecord) };
 }
 
 export async function getInspection(id: string): Promise<InspectionRecord | null> {
-  return MOCK_INSPECTIONS.find((i) => i.id === id) ?? null;
+  const { data } = await apiClient.get<ApiInspection>(`/inspections/${id}`);
+  return toRecord(data);
 }
 
 export async function createInspection(
-  data: Omit<InspectionRecord, "id">
+  dto: Omit<InspectionRecord, "id" | "inspectedOrg" | "organization">
 ): Promise<InspectionRecord> {
-  const ins: InspectionRecord = { ...data, id: `ins-${Date.now()}` };
-  MOCK_INSPECTIONS.push(ins);
-  return ins;
+  const { data } = await apiClient.post<ApiInspection>("/inspections", dto);
+  return toRecord(data);
 }
 
 export async function updateInspection(
   id: string,
-  data: Partial<InspectionRecord>
+  dto: Partial<Omit<InspectionRecord, "inspectedOrg" | "organization">>
 ): Promise<InspectionRecord> {
-  const idx = MOCK_INSPECTIONS.findIndex((i) => i.id === id);
-  if (idx === -1) throw new Error("Inspection not found");
-  MOCK_INSPECTIONS[idx] = { ...MOCK_INSPECTIONS[idx], ...data };
-  return MOCK_INSPECTIONS[idx];
+  const { data } = await apiClient.patch<ApiInspection>(`/inspections/${id}`, dto);
+  return toRecord(data);
 }
 
 export async function deleteInspection(id: string): Promise<void> {
-  const idx = MOCK_INSPECTIONS.findIndex((i) => i.id === id);
-  if (idx !== -1) MOCK_INSPECTIONS.splice(idx, 1);
+  await apiClient.delete(`/inspections/${id}`);
 }

@@ -15,8 +15,6 @@ import ConfirmDeleteModal from "@/components/common/ConfirmDeleteModal";
 import InspectionList from "@/components/inspection/InspectionList";
 import InspectionGrid from "@/components/inspection/InspectionGrid";
 import InspectionEmptyState from "@/components/inspection/InspectionEmptyState";
-import CreateInspection from "@/components/inspection/CreateInspection";
-import EditInspection from "@/components/inspection/EditInspection";
 
 const PAGE_SIZE = 20;
 
@@ -27,8 +25,6 @@ function InspectionIndexPage() {
   const [view, setView] = useGridViewPreference("inspection");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<InspectionRecord | null>(null);
   const [deleting, setDeleting] = useState<InspectionRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -59,7 +55,7 @@ function InspectionIndexPage() {
           <>
             <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
             <ViewToggle view={view} onChange={setView} />
-            <AddButton label="Шалгалт нэмэх" onClick={() => setCreating(true)} />
+            <AddButton label="Шалгалт нэмэх" onClick={() => router.push("/inspection/new")} />
           </>
         }
       />
@@ -68,12 +64,12 @@ function InspectionIndexPage() {
         {isLoading ? (
           <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>Ачааллаж байна...</div>
         ) : items.length === 0 ? (
-          <InspectionEmptyState onCreate={() => setCreating(true)} />
+          <InspectionEmptyState onCreate={() => router.push("/inspection/new")} />
         ) : view === "list" ? (
           <InspectionList
             items={items}
             onView={(item) => router.push(`/inspection/${item.id}`)}
-            onEdit={setEditing}
+            onEdit={(item) => router.push(`/inspection/${item.id}?tab=edit`)}
             onDelete={setDeleting}
           />
         ) : (
@@ -81,7 +77,7 @@ function InspectionIndexPage() {
             <InspectionGrid
               items={items}
               onView={(item) => router.push(`/inspection/${item.id}`)}
-              onEdit={setEditing}
+              onEdit={(item) => router.push(`/inspection/${item.id}?tab=edit`)}
               onDelete={setDeleting}
             />
           </div>
@@ -92,19 +88,6 @@ function InspectionIndexPage() {
         <PaginationBar page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       )}
 
-      {creating && (
-        <CreateInspection
-          onClose={() => setCreating(false)}
-          onCreated={() => qc.invalidateQueries({ queryKey: ["inspections"] })}
-        />
-      )}
-      {editing && (
-        <EditInspection
-          item={editing as never}
-          onClose={() => setEditing(null)}
-          onUpdated={() => qc.invalidateQueries({ queryKey: ["inspections"] })}
-        />
-      )}
       {deleting && (
         <ConfirmDeleteModal
           itemName={deleting.subject}

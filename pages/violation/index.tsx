@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useState } from "react";
+import { useRouter } from "next/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
 import { useFilterStore } from "@/lib/filter-store";
@@ -14,19 +15,16 @@ import ConfirmDeleteModal from "@/components/common/ConfirmDeleteModal";
 import ViolationList from "@/components/violation/ViolationList";
 import ViolationGrid from "@/components/violation/ViolationGrid";
 import ViolationEmptyState from "@/components/violation/ViolationEmptyState";
-import CreateViolation from "@/components/violation/CreateViolation";
-import EditViolation from "@/components/violation/EditViolation";
 
 const PAGE_SIZE = 20;
 
 function ViolationIndexPage() {
+  const router = useRouter();
   const { year, orgId } = useFilterStore();
   const qc = useQueryClient();
   const [view, setView] = useGridViewPreference("violation");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<ViolationRecord | null>(null);
   const [deleting, setDeleting] = useState<ViolationRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -57,7 +55,7 @@ function ViolationIndexPage() {
           <>
             <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
             <ViewToggle view={view} onChange={setView} />
-            <AddButton label="Зөрчил нэмэх" onClick={() => setCreating(true)} />
+            <AddButton label="Зөрчил нэмэх" onClick={() => router.push("/violation/new")} />
           </>
         }
       />
@@ -66,12 +64,20 @@ function ViolationIndexPage() {
         {isLoading ? (
           <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>Ачааллаж байна...</div>
         ) : items.length === 0 ? (
-          <ViolationEmptyState onCreate={() => setCreating(true)} />
+          <ViolationEmptyState onCreate={() => router.push("/violation/new")} />
         ) : view === "list" ? (
-          <ViolationList items={items} onEdit={setEditing} onDelete={setDeleting} />
+          <ViolationList
+            items={items}
+            onEdit={(item) => router.push(`/violation/${item.id}`)}
+            onDelete={setDeleting}
+          />
         ) : (
           <div style={{ padding: 20 }}>
-            <ViolationGrid items={items} onEdit={setEditing} onDelete={setDeleting} />
+            <ViolationGrid
+              items={items}
+              onEdit={(item) => router.push(`/violation/${item.id}`)}
+              onDelete={setDeleting}
+            />
           </div>
         )}
       </div>
@@ -80,19 +86,6 @@ function ViolationIndexPage() {
         <PaginationBar page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       )}
 
-      {creating && (
-        <CreateViolation
-          onClose={() => setCreating(false)}
-          onCreated={() => qc.invalidateQueries({ queryKey: ["violations"] })}
-        />
-      )}
-      {editing && (
-        <EditViolation
-          item={editing as never}
-          onClose={() => setEditing(null)}
-          onUpdated={() => qc.invalidateQueries({ queryKey: ["violations"] })}
-        />
-      )}
       {deleting && (
         <ConfirmDeleteModal
           itemName={deleting.summary}

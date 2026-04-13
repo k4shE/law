@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useState } from "react";
+import { useRouter } from "next/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
 import { useFilterStore } from "@/lib/filter-store";
@@ -14,19 +15,16 @@ import ConfirmDeleteModal from "@/components/common/ConfirmDeleteModal";
 import InspectionPlanList from "@/components/inspection-plan/InspectionPlanList";
 import InspectionPlanGrid from "@/components/inspection-plan/InspectionPlanGrid";
 import InspectionPlanEmptyState from "@/components/inspection-plan/InspectionPlanEmptyState";
-import CreateInspectionPlan from "@/components/inspection-plan/CreateInspectionPlan";
-import EditInspectionPlan from "@/components/inspection-plan/EditInspectionPlan";
 
 const PAGE_SIZE = 20;
 
 function InspectionPlanIndexPage() {
+  const router = useRouter();
   const { year, orgId } = useFilterStore();
   const qc = useQueryClient();
   const [view, setView] = useGridViewPreference("inspection-plan");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<InspectionPlanRecord | null>(null);
   const [deleting, setDeleting] = useState<InspectionPlanRecord | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -57,7 +55,7 @@ function InspectionPlanIndexPage() {
           <>
             <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
             <ViewToggle view={view} onChange={setView} />
-            <AddButton label="Төлөвлөгөө нэмэх" onClick={() => setCreating(true)} />
+            <AddButton label="Төлөвлөгөө нэмэх" onClick={() => router.push("/inspection-plan/new")} />
           </>
         }
       />
@@ -66,12 +64,20 @@ function InspectionPlanIndexPage() {
         {isLoading ? (
           <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>Ачааллаж байна...</div>
         ) : items.length === 0 ? (
-          <InspectionPlanEmptyState onCreate={() => setCreating(true)} />
+          <InspectionPlanEmptyState onCreate={() => router.push("/inspection-plan/new")} />
         ) : view === "list" ? (
-          <InspectionPlanList items={items} onEdit={setEditing} onDelete={setDeleting} />
+          <InspectionPlanList
+            items={items}
+            onEdit={(item) => router.push(`/inspection-plan/${item.id}`)}
+            onDelete={setDeleting}
+          />
         ) : (
           <div style={{ padding: 20 }}>
-            <InspectionPlanGrid items={items} onEdit={setEditing} onDelete={setDeleting} />
+            <InspectionPlanGrid
+              items={items}
+              onEdit={(item) => router.push(`/inspection-plan/${item.id}`)}
+              onDelete={setDeleting}
+            />
           </div>
         )}
       </div>
@@ -80,19 +86,6 @@ function InspectionPlanIndexPage() {
         <PaginationBar page={page} pageSize={PAGE_SIZE} total={total} onPageChange={setPage} />
       )}
 
-      {creating && (
-        <CreateInspectionPlan
-          onClose={() => setCreating(false)}
-          onCreated={() => qc.invalidateQueries({ queryKey: ["inspection-plans"] })}
-        />
-      )}
-      {editing && (
-        <EditInspectionPlan
-          item={editing as never}
-          onClose={() => setEditing(null)}
-          onUpdated={() => qc.invalidateQueries({ queryKey: ["inspection-plans"] })}
-        />
-      )}
       {deleting && (
         <ConfirmDeleteModal
           itemName={deleting.subject}

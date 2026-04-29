@@ -4,9 +4,11 @@ import { useForm, FormProvider } from "react-hook-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
 import { getViolation, updateViolation } from "@/lib/services/violation.service";
+import { uploadAll } from "@/lib/services/attachment.service";
 import FormPage from "@/components/common/FormPage";
 import FormActionBar from "@/components/common/FormActionBar";
 import ViolationSettingsForm from "@/components/violation/ViolationSettingsForm";
+import AttachmentField from "@/components/ui/AttachmentField";
 import { useEffect, useState } from "react";
 
 function EditViolationPage() {
@@ -14,6 +16,7 @@ function EditViolationPage() {
   const { id } = router.query;
   const qc = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
 
   const { data: item, isLoading } = useQuery({
     queryKey: ["violation", id],
@@ -30,6 +33,8 @@ function EditViolationPage() {
   async function onSubmit(data: unknown) {
     setIsSubmitting(true);
     await updateViolation(id as string, data as never);
+    if (files.length > 0) await uploadAll(id as string, "violation", files);
+    setFiles([]);
     qc.invalidateQueries({ queryKey: ["violations"] });
     router.push("/violation");
   }
@@ -49,6 +54,7 @@ function EditViolationPage() {
         ) : (
           <FormProvider {...methods}>
             <ViolationSettingsForm />
+            <AttachmentField entityId={id as string} entityType="violation" files={files} onFilesChange={setFiles} />
             <FormActionBar
               onCancel={() => router.push("/violation")}
               onSubmit={methods.handleSubmit(onSubmit)}

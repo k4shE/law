@@ -10,12 +10,13 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
 });
 
-const NO_LAYOUT = new Set(["/login", "/logged-out", "/forbidden", "/callback"]);
+const NO_LAYOUT = new Set(["/login", "/register", "/logged-out", "/forbidden", "/callback"]);
 
 export default function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const showLayout = !NO_LAYOUT.has(router.pathname);
   const [animKey, setAnimKey] = useState(0);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   useEffect(() => {
     const done = () => setAnimKey((k) => k + 1);
@@ -34,10 +35,11 @@ export default function MyApp({ Component, pageProps }: AppProps) {
   return (
     <QueryClientProvider client={queryClient}>
       <div style={{ display: "flex", minHeight: "100vh" }}>
-        <Sidebar />
+        <Sidebar isOpen={sidebarOpen} onToggle={() => setSidebarOpen((o) => !o)} />
         <div
           style={{
-            marginLeft: 240,
+            marginLeft: sidebarOpen ? 240 : 80,
+            transition: "margin-left 200ms",
             flex: 1,
             display: "flex",
             flexDirection: "column",

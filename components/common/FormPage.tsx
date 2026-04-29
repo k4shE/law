@@ -88,6 +88,7 @@ export default function FormPage({
       <div
         style={{
           maxWidth,
+          margin: "0 auto",
           backgroundColor: "#fff",
           border: "1px solid var(--color-border)",
           borderRadius: 10,

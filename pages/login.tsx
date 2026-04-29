@@ -30,11 +30,13 @@ export default function LoginPage() {
           role: resp.user.role as import("@/lib/auth-store").UserRole,
           organizationId: resp.user.organizationId ?? "",
         },
-        resp.access_token,
-        resp.refresh_token
+        resp.accessToken,
+        resp.refreshToken,
       );
       const next =
-        typeof router.query.next === "string" ? router.query.next : "/dashboard";
+        typeof router.query.next === "string"
+          ? router.query.next
+          : "/dashboard";
       router.replace(next);
     } catch {
       setError("Нэвтрэх нэр эсвэл нууц үг буруу байна.");
@@ -43,183 +45,76 @@ export default function LoginPage() {
     }
   }
 
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    height: 40,
-    padding: "0 12px",
-    border: "1px solid var(--color-border)",
-    borderRadius: 6,
-    fontSize: 14,
-    fontFamily: '"IBM Plex Sans", sans-serif',
-    color: "var(--color-text-primary)",
-    outline: "none",
-    backgroundColor: "#fff",
-    boxSizing: "border-box",
-  };
+  const inputClass =
+    "w-full h-10 px-3 border border-divider rounded-md text-sm font-sans text-ink bg-white outline-none focus:border-navy focus:ring-2 focus:ring-navy-light transition-shadow";
 
   return (
     <>
       <Head>
         <title>Нэвтрэх — ХЗДХЯ Хяналт шалгалт</title>
       </Head>
-      <div
-        style={{
-          minHeight: "100vh",
-          backgroundColor: "var(--color-surface)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 16,
-        }}
-      >
-        <div
-          style={{
-            backgroundColor: "#fff",
-            border: "1px solid var(--color-border)",
-            borderRadius: 10,
-            boxShadow: "0 4px 24px rgba(0,0,0,0.08)",
-            width: "100%",
-            maxWidth: 380,
-            overflow: "hidden",
-          }}
-        >
+      <div className="min-h-screen bg-surface flex items-center justify-center p-4">
+        <div className="bg-white border border-divider rounded-[10px] shadow-[0_4px_24px_rgba(0,0,0,0.08)] w-full max-w-[380px] overflow-hidden">
           {/* Header stripe */}
-          <div
-            style={{
-              backgroundColor: "var(--color-primary)",
-              padding: "24px 32px",
-            }}
-          >
-            <div
-              style={{
-                fontFamily: '"DM Serif Display", serif',
-                fontSize: 20,
-                color: "#fff",
-                lineHeight: 1.2,
-              }}
-            >
+          <div className="bg-navy px-8 py-6">
+            <div className="font-display text-xl text-white leading-tight">
               ХЗДХ Хяналт
             </div>
-            <div
-              style={{
-                fontFamily: '"IBM Plex Sans", sans-serif',
-                fontSize: 12,
-                color: "rgba(255,255,255,0.6)",
-                marginTop: 4,
-              }}
-            >
+            <div className="font-sans text-xs text-white/60 mt-1">
               Дотоод хяналт шалгалтын мэдээллийн сан
             </div>
           </div>
 
           {/* Form */}
-          <div style={{ padding: "28px 32px" }}>
-            <p
-              style={{
-                fontSize: 13,
-                color: "var(--color-text-secondary)",
-                fontFamily: '"IBM Plex Sans", sans-serif',
-                marginBottom: 20,
-                marginTop: 0,
-              }}
-            >
+          <div className="px-8 py-7">
+            <p className="text-[13px] text-slate font-sans mb-5 mt-0">
               Системд нэвтрэхийн тулд мэдээллээ оруулна уу.
             </p>
 
             {error && (
-              <div
-                style={{
-                  backgroundColor: "var(--color-danger-light)",
-                  border: "1px solid #f5c0bc",
-                  borderRadius: 6,
-                  padding: "10px 14px",
-                  fontSize: 13,
-                  color: "var(--color-danger)",
-                  fontFamily: '"IBM Plex Sans", sans-serif',
-                  marginBottom: 16,
-                }}
-              >
+              <div className="bg-risk-light border border-[#f5c0bc] rounded-md px-[14px] py-[10px] text-[13px] text-risk font-sans mb-4">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-[14px]">
               <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: 13,
-                    fontWeight: 500,
-                    color: "var(--color-text-secondary)",
-                    fontFamily: '"IBM Plex Sans", sans-serif',
-                    marginBottom: 4,
-                  }}
-                >
-                  Нэвтрэх нэр <span style={{ color: "var(--color-danger)" }}>*</span>
+                <label className="block text-[13px] font-medium text-slate font-sans mb-1">
+                  Нэвтрэх нэр <span className="text-risk">*</span>
                 </label>
                 <input
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   autoComplete="username"
-                  style={inputStyle}
-                  onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "var(--color-primary)";
-                    e.currentTarget.style.boxShadow = "0 0 0 3px var(--color-primary-light)";
-                  }}
-                  onBlur={(e) => {
-                    e.currentTarget.style.borderColor = "var(--color-border)";
-                    e.currentTarget.style.boxShadow = "none";
-                  }}
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label
-                  style={{
-                    display: "block",
-                    fontSize: 13,
-                    fontWeight: 500,
-                    color: "var(--color-text-secondary)",
-                    fontFamily: '"IBM Plex Sans", sans-serif',
-                    marginBottom: 4,
-                  }}
-                >
-                  Нууц үг <span style={{ color: "var(--color-danger)" }}>*</span>
+                <label className="block text-[13px] font-medium text-slate font-sans mb-1">
+                  Нууц үг <span className="text-risk">*</span>
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
-                  style={inputStyle}
-                  onFocus={(e) => {
-                    e.currentTarget.style.borderColor = "var(--color-primary)";
-                    e.currentTarget.style.boxShadow = "0 0 0 3px var(--color-primary-light)";
-                  }}
-                  onBlur={(e) => {
-                    e.currentTarget.style.borderColor = "var(--color-border)";
-                    e.currentTarget.style.boxShadow = "none";
-                  }}
+                  className={inputClass}
                 />
               </div>
               <button
                 type="submit"
                 disabled={loading}
-                style={{
-                  marginTop: 6,
-                  height: 42,
-                  backgroundColor: loading ? "#8fa8c8" : "var(--color-primary)",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  fontSize: 14,
-                  fontWeight: 500,
-                  fontFamily: '"IBM Plex Sans", sans-serif',
-                  cursor: loading ? "not-allowed" : "pointer",
-                  transition: "background-color 100ms",
-                }}
+                className="mt-1.5 h-[42px] bg-navy disabled:opacity-50 text-white rounded-md text-sm font-medium font-sans cursor-pointer disabled:cursor-not-allowed transition-colors duration-100"
               >
                 {loading ? "Нэвтэрч байна..." : "Нэвтрэх"}
+              </button>
+              <button
+                type="button"
+                onClick={() => router.push("/register")}
+                className="mt-2 h-[42px] bg-white border border-divider text-slate rounded-md text-sm font-medium font-sans cursor-pointer hover:bg-gray-100 transition-colors duration-100"
+              >
+                Бүртгүүлэх
               </button>
             </form>
           </div>

@@ -5,12 +5,13 @@ import { useForm, FormProvider } from "react-hook-form";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
 import { getInspection, updateInspection } from "@/lib/services/inspection.service";
+import { uploadAll } from "@/lib/services/attachment.service";
 import FormPage from "@/components/common/FormPage";
 import FormActionBar from "@/components/common/FormActionBar";
 import InspectionSettingsForm from "@/components/inspection/InspectionSettingsForm";
 import StepOverview from "@/components/inspection/detail/StepOverview";
 import StepViolations from "@/components/inspection/detail/StepViolations";
-import StepDocuments from "@/components/inspection/detail/StepDocuments";
+import AttachmentField from "@/components/ui/AttachmentField";
 import type { Inspection } from "@/components/inspection/InspectionList";
 
 const TABS = [
@@ -28,6 +29,8 @@ function InspectionDetailPage() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<TabKey>("overview");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [docFiles, setDocFiles] = useState<File[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
 
   const { data: item, isLoading } = useQuery({
     queryKey: ["inspection", id],
@@ -53,6 +56,15 @@ function InspectionDetailPage() {
     qc.invalidateQueries({ queryKey: ["inspection", id] });
     setIsSubmitting(false);
     setTab("overview");
+  }
+
+  async function handleDocUpload() {
+    if (!docFiles.length || !id) return;
+    setIsUploading(true);
+    await uploadAll(id as string, "inspection", docFiles);
+    setDocFiles([]);
+    qc.invalidateQueries({ queryKey: ["attachments", id, "inspection"] });
+    setIsUploading(false);
   }
 
   const placeholder: Inspection = {
@@ -116,7 +128,29 @@ function InspectionDetailPage() {
           <>
             {tab === "overview" && <StepOverview inspection={item ?? placeholder} />}
             {tab === "violations" && <StepViolations violations={[]} totalAmount={0} />}
-            {tab === "documents" && <StepDocuments documents={[]} onUpload={() => {}} />}
+            {tab === "documents" && (
+              <>
+                <AttachmentField entityId={id as string} entityType="inspection" files={docFiles} onFilesChange={setDocFiles} />
+                {docFiles.length > 0 && (
+                  <div style={{ marginTop: 16, display: "flex", justifyContent: "flex-end" }}>
+                    <button
+                      type="button"
+                      onClick={handleDocUpload}
+                      disabled={isUploading}
+                      style={{
+                        padding: "7px 18px", fontSize: 13,
+                        fontFamily: '"IBM Plex Sans", sans-serif',
+                        backgroundColor: "var(--color-primary)", color: "#fff",
+                        border: "none", borderRadius: 6, cursor: "pointer",
+                        opacity: isUploading ? 0.7 : 1,
+                      }}
+                    >
+                      {isUploading ? "Хадгалж байна..." : "Хадгалах"}
+                    </button>
+                  </div>
+                )}
+              </>
+            )}
             {tab === "edit" && (
               <FormProvider {...methods}>
                 <InspectionSettingsForm />

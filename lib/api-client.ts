@@ -19,7 +19,9 @@ apiClient.interceptors.request.use((config) => {
 apiClient.interceptors.response.use(
   (res) => res,
   (error) => {
-    if (error.response?.status === 401 && typeof window !== "undefined") {
+    const url: string = error.config?.url ?? "";
+    const isAuthEndpoint = url.startsWith("/auth/");
+    if (error.response?.status === 401 && !isAuthEndpoint && typeof window !== "undefined") {
       window.location.href = "/logged-out";
     }
     return Promise.reject(error);

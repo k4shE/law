@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import { useRouter } from "next/router";
 import { useAuthStore } from "@/lib/auth-store";
 import {
@@ -8,34 +9,47 @@ import {
   SearchCheck,
   Building2,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 const GROUPS: {
   label?: string;
-  items: { href: string; label: string; icon: React.FC<{ size: number; strokeWidth: number }> }[];
+  items: {
+    href: string;
+    label: string;
+    icon: React.FC<{ size: number; strokeWidth: number }>;
+  }[];
 }[] = [
   {
-    items: [
-      { href: "/dashboard", label: "Дашбоард", icon: LayoutDashboard },
-    ],
+    items: [{ href: "/dashboard", label: "Дашбоард", icon: LayoutDashboard }],
   },
   {
     label: "ХЯНАЛТ ШАЛГАЛТ",
     items: [
-      { href: "/inspection-plan", label: "Жилийн төлөвлөгөө", icon: ClipboardList },
-      { href: "/inspection",      label: "Хяналт шалгалт",    icon: SearchCheck    },
+      {
+        href: "/inspection-plan",
+        label: "Жилийн төлөвлөгөө",
+        icon: ClipboardList,
+      },
     ],
   },
   {
     label: "БҮРТГЭЛ",
     items: [
-      { href: "/violation",    label: "Алдаа, зөрчил", icon: AlertTriangle },
-      { href: "/organization", label: "Байгууллага",   icon: Building2    },
+      { href: "/inspection", label: "Хяналт шалгалт", icon: SearchCheck },
+      { href: "/violation", label: "Алдаа, зөрчил", icon: AlertTriangle },
+      { href: "/organization", label: "Байгууллага", icon: Building2 },
     ],
   },
 ];
 
-export default function Sidebar() {
+interface SidebarProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export default function Sidebar({ isOpen: isSidebarOpen, onToggle }: SidebarProps) {
   const { pathname } = useRouter();
   const user = useAuthStore((s) => s.user);
   const clearAuth = useAuthStore((s) => s.clearAuth);
@@ -45,79 +59,65 @@ export default function Sidebar() {
   }
 
   function initials(name: string) {
-    return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
+    return name
+      .split(" ")
+      .slice(0, 2)
+      .map((w) => w[0] ?? "")
+      .join("")
+      .toUpperCase();
   }
 
   return (
     <aside
-      style={{
-        position: "fixed",
-        top: 0,
-        left: 0,
-        width: 240,
-        height: "100vh",
-        backgroundColor: "#fff",
-        borderRight: "1px solid var(--color-border)",
-        display: "flex",
-        flexDirection: "column",
-        zIndex: 40,
-        overflowY: "auto",
-      }}
+      className={[
+        "fixed top-0 left-0 h-screen bg-white border-r border-divider flex flex-col z-40 overflow-y-auto transition-[width] duration-200",
+        isSidebarOpen ? "w-60" : "w-20",
+      ].join(" ")}
     >
       {/* Logo */}
       <div
-        style={{
-          height: 64,
-          padding: "0 20px",
-          display: "flex",
-          alignItems: "center",
-          borderBottom: "1px solid var(--color-border)",
-          gap: 10,
-          flexShrink: 0,
-        }}
+        className={[
+          "h-16 px-3 flex items-center border-b border-divider shrink-0",
+          isSidebarOpen ? "justify-between gap-2.5 px-5" : "justify-center",
+        ].join(" ")}
       >
-        <div
-          style={{
-            width: 32,
-            height: 32,
-            backgroundColor: "var(--color-primary)",
-            borderRadius: 8,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
+        {isSidebarOpen && (
+          <div className="grid grid-cols-[auto_1fr] items-center gap-1.5 min-w-0">
+            <div className="w-8 h-8 bg-navy rounded-lg flex items-center justify-center shrink-0">
+              <span className="text-white text-xs font-bold font-sans tracking-tight">
+                ХЗ
+              </span>
+            </div>
+            <div>
+              <div className="font-display text-sm text-ink leading-tight">
+                ХЗДХ Хяналт
+              </div>
+              <div className="text-[10px] text-slate font-sans">
+                Мэдээллийн сан
+              </div>
+            </div>
+          </div>
+        )}
+        <button
+          type="button"
+          onClick={onToggle}
+          title={isSidebarOpen ? "Хураах" : "Дэлгэх"}
+          aria-label={isSidebarOpen ? "Хажуу цэс хураах" : "Хажуу цэс дэлгэх"}
+          className="p-2 text-slate border-none bg-transparent rounded-md cursor-pointer hover:text-ink transition-colors duration-100 shrink-0"
         >
-          <span style={{ color: "#fff", fontSize: 12, fontWeight: 700, fontFamily: '"IBM Plex Sans", sans-serif', letterSpacing: "-0.5px" }}>
-            ХЗ
-          </span>
-        </div>
-        <div>
-          <div style={{ fontFamily: '"DM Serif Display", serif', fontSize: 14, color: "var(--color-text-primary)", lineHeight: 1.2 }}>
-            ХЗДХ Хяналт
-          </div>
-          <div style={{ fontSize: 10, color: "var(--color-text-muted)", fontFamily: '"IBM Plex Sans", sans-serif' }}>
-            Мэдээллийн сан
-          </div>
-        </div>
+          {isSidebarOpen ? (
+            <PanelLeftClose size={18} />
+          ) : (
+            <PanelLeftOpen size={18} />
+          )}
+        </button>
       </div>
-
       {/* Nav groups */}
-      <nav style={{ flex: 1, padding: "8px 0" }}>
+      <nav className="flex-1 py-2">
         {GROUPS.map((group, gi) => (
-          <div key={gi} style={{ marginTop: gi > 0 ? 4 : 0 }}>
-            {group.label && (
-              <div
-                style={{
-                  padding: "12px 20px 4px",
-                  fontSize: 10,
-                  fontWeight: 500,
-                  fontFamily: '"IBM Plex Sans", sans-serif',
-                  color: "var(--color-text-muted)",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.08em",
-                }}
-              >
+          <div key={gi} className={gi > 0 ? "mt-1" : ""}>
+            {group.label && isSidebarOpen && (
+              <div className="px-5 pt-3 pb-1 text-[10px] font-medium font-sans text-slate uppercase tracking-widest">
                 {group.label}
               </div>
             )}
@@ -127,52 +127,20 @@ export default function Sidebar() {
                 <Link
                   key={href}
                   href={href}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 10,
-                    height: 40,
-                    margin: "1px 8px",
-                    padding: "0 12px",
-                    borderRadius: 8,
-                    color: active ? "var(--color-primary)" : "var(--color-text-secondary)",
-                    backgroundColor: active ? "var(--color-primary-light)" : "transparent",
-                    textDecoration: "none",
-                    fontSize: 13,
-                    fontFamily: '"IBM Plex Sans", sans-serif',
-                    fontWeight: active ? 500 : 400,
-                    position: "relative",
-                    transition: "background-color 100ms, color 100ms",
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!active) {
-                      (e.currentTarget as HTMLAnchorElement).style.backgroundColor = "var(--color-surface)";
-                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--color-text-primary)";
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!active) {
-                      (e.currentTarget as HTMLAnchorElement).style.backgroundColor = "transparent";
-                      (e.currentTarget as HTMLAnchorElement).style.color = "var(--color-text-secondary)";
-                    }
-                  }}
+                  className={[
+                    "relative flex items-center h-10 mx-2 px-3 rounded-lg text-[13px] font-sans no-underline transition-colors duration-100",
+                    isSidebarOpen ? "gap-2.5 justify-start" : "justify-center",
+                    active
+                      ? "bg-navy-light text-navy font-medium"
+                      : "text-slate hover:bg-surface hover:text-ink font-normal",
+                  ].join(" ")}
+                  title={!isSidebarOpen ? label : undefined}
                 >
                   {active && (
-                    <span
-                      className="nav-active-bar"
-                      style={{
-                        position: "absolute",
-                        left: -8,
-                        top: 8,
-                        bottom: 8,
-                        width: 3,
-                        backgroundColor: "var(--color-accent)",
-                        borderRadius: "0 2px 2px 0",
-                      }}
-                    />
+                    <span className="absolute -left-2 top-2 bottom-2 w-[3px] bg-accent rounded-r-sm" />
                   )}
                   <Icon size={16} strokeWidth={active ? 2 : 1.75} />
-                  {label}
+                  {isSidebarOpen && label}
                 </Link>
               );
             })}
@@ -181,63 +149,33 @@ export default function Sidebar() {
       </nav>
 
       {/* Bottom: user */}
-      {user && (
+      {/* {user && (
         <div
-          style={{
-            padding: "12px 16px",
-            borderTop: "1px solid var(--color-border)",
-            display: "flex",
-            alignItems: "center",
-            gap: 10,
-          }}
+          className={[
+            "px-4 py-3 border-t border-divider flex items-center",
+            isSidebarOpen ? "gap-2.5" : "justify-center",
+          ].join(" ")}
         >
-          <div
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: "50%",
-              backgroundColor: "var(--color-primary-light)",
-              color: "var(--color-primary)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 12,
-              fontWeight: 600,
-              fontFamily: '"IBM Plex Sans", sans-serif',
-              flexShrink: 0,
-            }}
-          >
+          <div className="w-8 h-8 rounded-full bg-navy-light text-navy flex items-center justify-center text-xs font-semibold font-sans shrink-0">
             {initials(user.fullName)}
           </div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontSize: 12, fontWeight: 500, color: "var(--color-text-primary)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-              {user.fullName}
+          {isSidebarOpen && (
+            <div className="flex-1 min-w-0">
+              <div className="text-xs font-medium text-ink truncate">
+                {user.fullName}
+              </div>
+              <div className="text-[10px] text-slate">{user.role}</div>
             </div>
-            <div style={{ fontSize: 10, color: "var(--color-text-muted)" }}>{user.role}</div>
-          </div>
+          )}
           <button
             onClick={clearAuth}
             title="Гарах"
-            style={{
-              width: 28,
-              height: 28,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              border: "none",
-              background: "transparent",
-              borderRadius: 6,
-              cursor: "pointer",
-              color: "var(--color-text-muted)",
-              flexShrink: 0,
-            }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--color-danger)"; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.color = "var(--color-text-muted)"; }}
+            className="w-7 h-7 flex items-center justify-center border-none bg-transparent rounded-md cursor-pointer text-slate hover:text-risk transition-colors duration-100 shrink-0"
           >
             <LogOut size={14} />
           </button>
         </div>
-      )}
+      )} */}
     </aside>
   );
 }

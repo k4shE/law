@@ -4,22 +4,38 @@ import { useForm, FormProvider } from "react-hook-form";
 import { withAuth } from "@/lib/with-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { createViolation } from "@/lib/services/violation.service";
+import { uploadAll } from "@/lib/services/attachment.service";
 import FormPage from "@/components/common/FormPage";
 import FormActionBar from "@/components/common/FormActionBar";
 import ViolationSettingsForm from "@/components/violation/ViolationSettingsForm";
+import AttachmentField from "@/components/ui/AttachmentField";
 import { useState } from "react";
+import { useFilterStore } from "@/lib/filter-store";
 
 function NewViolationPage() {
   const router = useRouter();
   const qc = useQueryClient();
-  const methods = useForm();
+  const { year, orgId } = useFilterStore();
+  const methods = useForm({
+    defaultValues: { year, orgId: orgId || "" },
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [files, setFiles] = useState<File[]>([]);
+  const [error, setError] = useState("");
 
   async function onSubmit(data: unknown) {
     setIsSubmitting(true);
-    await createViolation(data as never);
-    qc.invalidateQueries({ queryKey: ["violations"] });
-    router.push("/violation");
+    setError("");
+    try {
+      const result = await createViolation(data as never);
+      if (files.length > 0) await uploadAll(result.id, "violation", files);
+      qc.invalidateQueries({ queryKey: ["violations"] });
+      router.push("/violation");
+    } catch {
+      setError("Зөрчил хадгалахад алдаа гарлаа. Бүх шаардлагатай талбарыг бөглөсөн эсэхийг шалгана уу.");
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -27,7 +43,13 @@ function NewViolationPage() {
       <Head><title>Зөрчил бүртгэх</title></Head>
       <FormPage title="Алдаа, зөрчил бүртгэх" backHref="/violation">
         <FormProvider {...methods}>
+          {error && (
+            <div className="mb-4 bg-red-50 border border-red-200 rounded-md px-4 py-3 text-sm text-red-600">
+              {error}
+            </div>
+          )}
           <ViolationSettingsForm />
+          <AttachmentField entityType="violation" files={files} onFilesChange={setFiles} />
           <FormActionBar
             onCancel={() => router.push("/violation")}
             onSubmit={methods.handleSubmit(onSubmit)}

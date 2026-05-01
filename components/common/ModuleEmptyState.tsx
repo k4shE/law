@@ -12,11 +12,39 @@ export default function ModuleEmptyState({
   action,
 }: ModuleEmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      <FileSearch className="w-12 h-12 text-gray-300 mb-4" />
-      <h3 className="text-lg font-medium text-gray-700">{title}</h3>
-      <p className="mt-1 text-sm text-gray-500">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "80px 20px",
+        textAlign: "center",
+      }}
+    >
+      <FileSearch size={48} style={{ color: "var(--text3)", marginBottom: 16 }} />
+      <h3
+        style={{
+          fontSize: 16,
+          fontWeight: 600,
+          color: "var(--text1)",
+          margin: 0,
+          lineHeight: 1.4,
+        }}
+      >
+        {title}
+      </h3>
+      <p
+        style={{
+          marginTop: 4,
+          fontSize: 13.5,
+          color: "var(--text3)",
+          lineHeight: 1.5,
+        }}
+      >
+        {description}
+      </p>
+      {action && <div style={{ marginTop: 16 }}>{action}</div>}
     </div>
   );
 }

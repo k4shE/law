@@ -11,10 +11,16 @@ interface OrganizationGridProps {
 
 export default function OrganizationGrid({ items, onEdit, onDelete }: OrganizationGridProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+        gap: 16,
+      }}
+    >
       {items.map((item) => (
         <Card key={item.id}>
-          <div className="flex items-start justify-between">
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <ActiveStatusBadge active={item.active} />
             <EllipsisMenu
               items={[
@@ -23,9 +29,21 @@ export default function OrganizationGrid({ items, onEdit, onDelete }: Organizati
               ]}
             />
           </div>
-          <h3 className="mt-2 font-medium text-gray-900 text-sm">{item.name}</h3>
-          <p className="mt-1 text-xs text-gray-500">{item.type}</p>
-          <div className="mt-3 text-xs text-gray-400">{item.contactEmail}</div>
+          <h3
+            style={{
+              marginTop: 10,
+              fontSize: 13.5,
+              fontWeight: 600,
+              color: "var(--text1)",
+              lineHeight: 1.4,
+            }}
+          >
+            {item.name}
+          </h3>
+          <p style={{ marginTop: 4, fontSize: 12, color: "var(--text2)", lineHeight: 1.4 }}>{item.type}</p>
+          <div style={{ marginTop: 12, fontSize: 12, color: "var(--text3)", lineHeight: 1.4 }}>
+            {item.contactEmail}
+          </div>
         </Card>
       ))}
     </div>

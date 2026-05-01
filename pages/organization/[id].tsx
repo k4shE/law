@@ -44,7 +44,7 @@ function EditOrganizationPage() {
       <Head><title>Байгууллага засах</title></Head>
       <FormPage title="Байгууллага засах" backHref="/organization">
         {isLoading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--text3)", fontSize: 14 }}>
             Ачааллаж байна...
           </div>
         ) : !item ? (

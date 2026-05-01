@@ -9,16 +9,16 @@ export interface Organization {
   active: boolean;
 }
 
-const TH_STYLE: React.CSSProperties = {
-  padding: "0 16px",
-  textAlign: "left",
-  fontFamily: '"IBM Plex Sans", sans-serif',
-  fontSize: 12,
-  fontWeight: 500,
-  color: "var(--color-text-secondary)",
-  textTransform: "uppercase",
-  letterSpacing: "0.05em",
-  whiteSpace: "nowrap",
+const ICON_BTN: React.CSSProperties = {
+  width: 28,
+  height: 28,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  border: "none",
+  background: "transparent",
+  borderRadius: 6,
+  cursor: "pointer",
 };
 
 interface Props {
@@ -30,79 +30,66 @@ interface Props {
 export default function OrganizationList({ items, onEdit, onDelete }: Props) {
   return (
     <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+      <table className="striped-table">
         <thead>
-          <tr style={{ background: "#F0F3F8", height: 40 }}>
-            <th style={TH_STYLE}>Нэр</th>
-            <th style={TH_STYLE}>Код</th>
-            <th style={TH_STYLE}>Төрөл</th>
-            <th style={TH_STYLE}>И-мэйл</th>
-            <th style={TH_STYLE}>Төлөв</th>
+          <tr>
+            <th>Нэр</th>
+            <th>Код</th>
+            <th>Төрөл</th>
+            <th>И-мэйл</th>
+            <th>Төлөв</th>
             <th style={{ width: 80 }} />
           </tr>
         </thead>
         <tbody>
-          {items.map((item, i) => (
-            <tr
-              key={item.id}
-              style={{
-                height: 48,
-                borderBottom: "1px solid var(--color-border)",
-                backgroundColor: i % 2 === 0 ? "#fff" : "#FAFBFC",
-                transition: "background-color 100ms",
-              }}
-              onMouseEnter={(e) => {
-                const row = e.currentTarget;
-                row.style.backgroundColor = "var(--color-primary-light)";
-                row.querySelector<HTMLElement>(".row-actions")!.style.opacity = "1";
-              }}
-              onMouseLeave={(e) => {
-                const row = e.currentTarget;
-                row.style.backgroundColor = i % 2 === 0 ? "#fff" : "#FAFBFC";
-                row.querySelector<HTMLElement>(".row-actions")!.style.opacity = "0";
-              }}
-            >
-              <td style={{ padding: "0 16px", fontWeight: 500, color: "var(--color-text-primary)" }}>
+          {items.map((item) => (
+            <tr key={item.id}>
+              <td style={{ padding: "12px 16px", color: "var(--text1)" }}>
                 {item.name}
               </td>
-              <td style={{ padding: "0 16px", fontFamily: "monospace", color: "var(--color-text-secondary)", fontSize: 13 }}>
+              <td style={{ padding: "12px 16px", fontFamily: "monospace", color: "var(--text2)", fontSize: 13 }}>
                 {item.code}
               </td>
-              <td style={{ padding: "0 16px", color: "var(--color-text-secondary)" }}>
+              <td style={{ padding: "12px 16px", color: "var(--text2)" }}>
                 {item.type}
               </td>
-              <td style={{ padding: "0 16px", color: "var(--color-text-secondary)" }}>
+              <td style={{ padding: "12px 16px", color: "var(--text2)" }}>
                 {item.contactEmail}
               </td>
-              <td style={{ padding: "0 16px" }}>
+              <td style={{ padding: "12px 16px" }}>
                 <span
                   style={{
-                    backgroundColor: item.active ? "var(--color-success-light)" : "#F3F4F6",
-                    color: item.active ? "var(--color-success)" : "var(--color-text-muted)",
-                    borderRadius: 999,
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 6,
                     padding: "3px 10px",
-                    fontSize: 11,
-                    fontWeight: 500,
+                    borderRadius: 99,
+                    fontSize: 12,
+                    lineHeight: 1.4,
+                    background: item.active ? "var(--pill-active-bg)" : "var(--pill-inactive-bg)",
+                    color: item.active ? "var(--pill-active-fg)" : "var(--pill-inactive-fg)",
                   }}
                 >
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: "50%",
+                      background: item.active ? "var(--pill-active-dot)" : "var(--pill-inactive-dot)",
+                    }}
+                  />
                   {item.active ? "Идэвхтэй" : "Идэвхгүй"}
                 </span>
               </td>
-              <td style={{ padding: "0 12px", textAlign: "right" }}>
+              <td style={{ padding: "12px 12px", textAlign: "right" }}>
                 <div
                   className="row-actions"
-                  style={{ display: "flex", gap: 4, justifyContent: "flex-end", opacity: 0, transition: "opacity 100ms" }}
+                  style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}
                 >
-                  <button
-                    onClick={() => onEdit(item)}
-                    style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", borderRadius: 6, cursor: "pointer", color: "var(--color-text-secondary)" }}
-                  >
+                  <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
                     <Pencil size={15} />
                   </button>
-                  <button
-                    onClick={() => onDelete(item)}
-                    style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", borderRadius: 6, cursor: "pointer", color: "var(--color-danger)" }}
-                  >
+                  <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
                     <Trash2 size={15} />
                   </button>
                 </div>

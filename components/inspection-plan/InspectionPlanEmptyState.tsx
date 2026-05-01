@@ -2,7 +2,7 @@ import ModuleEmptyState from "@/components/common/ModuleEmptyState";
 import AddButton from "@/components/common/AddButton";
 
 interface InspectionPlanEmptyStateProps {
-  onCreate: () => void;
+  onCreate?: () => void;
 }
 
 export default function InspectionPlanEmptyState({ onCreate }: InspectionPlanEmptyStateProps) {
@@ -10,7 +10,7 @@ export default function InspectionPlanEmptyState({ onCreate }: InspectionPlanEmp
     <ModuleEmptyState
       title="Төлөвлөгөө байхгүй"
       description="Хяналт шалгалтын жилийн төлөвлөгөө бүртгэгдээгүй байна."
-      action={<AddButton label="Төлөвлөгөө нэмэх" onClick={onCreate} />}
+      action={onCreate ? <AddButton label="Төлөвлөгөө нэмэх" onClick={onCreate} /> : undefined}
     />
   );
 }

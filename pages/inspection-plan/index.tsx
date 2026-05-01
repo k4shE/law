@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
+import { useAuthStore } from "@/lib/auth-store";
+import { can } from "@/lib/admin-access";
 import { useFilterStore } from "@/lib/filter-store";
 import { useGridViewPreference } from "@/lib/useGridViewPreference";
 import { listInspectionPlans, deleteInspectionPlan, type InspectionPlanRecord } from "@/lib/services/inspection-plan.service";
@@ -22,6 +24,8 @@ function InspectionPlanIndexPage() {
   const router = useRouter();
   const { year, orgId } = useFilterStore();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const editable = can(user, "inspection-plan", "create");
   const [view, setView] = useGridViewPreference("inspection-plan");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -55,16 +59,18 @@ function InspectionPlanIndexPage() {
           <>
             <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
             <ViewToggle view={view} onChange={setView} />
-            <AddButton label="Төлөвлөгөө нэмэх" onClick={() => router.push("/inspection-plan/new")} />
+            {editable && (
+              <AddButton label="Төлөвлөгөө нэмэх" onClick={() => router.push("/inspection-plan/new")} />
+            )}
           </>
         }
       />
 
-      <div style={{ backgroundColor: "#fff", border: "1px solid var(--color-border)", borderRadius: 8, boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
+      <div style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-card)", overflow: "hidden" }}>
         {isLoading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>Ачааллаж байна...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--text3)", fontSize: 14 }}>Ачааллаж байна...</div>
         ) : items.length === 0 ? (
-          <InspectionPlanEmptyState onCreate={() => router.push("/inspection-plan/new")} />
+          <InspectionPlanEmptyState onCreate={editable ? () => router.push("/inspection-plan/new") : undefined} />
         ) : view === "list" ? (
           <InspectionPlanList
             items={items}

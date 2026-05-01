@@ -14,26 +14,26 @@ export default function PaginationBar({ page, pageSize, total, onPageChange }: P
     height: 32,
     minWidth: 32,
     padding: "0 8px",
-    border: "1px solid var(--color-border)",
-    borderRadius: 20,
-    backgroundColor: "#fff",
-    fontFamily: '"IBM Plex Sans", sans-serif',
+    border: "1px solid var(--border)",
+    borderRadius: 7,
+    backgroundColor: "var(--card)",
     fontSize: 13,
+    fontWeight: 500,
     cursor: "pointer",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
-    transition: "background-color 100ms",
+    transition: "background-color 100ms, border-color 100ms",
   };
 
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 16 }}>
-      <span style={{ fontSize: 13, color: "var(--color-text-secondary)", fontFamily: '"IBM Plex Sans", sans-serif' }}>
+      <span style={{ fontSize: 13, color: "var(--text2)" }}>
         Нийт {total} бичлэгээс {from}–{to}
       </span>
       <div style={{ display: "flex", gap: 4 }}>
         <button
-          style={{ ...btnBase, color: page <= 1 ? "var(--color-text-muted)" : "var(--color-text-primary)" }}
+          style={{ ...btnBase, color: page <= 1 ? "var(--text3)" : "var(--text1)" }}
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
@@ -45,17 +45,17 @@ export default function PaginationBar({ page, pageSize, total, onPageChange }: P
             onClick={() => onPageChange(p)}
             style={{
               ...btnBase,
-              backgroundColor: p === page ? "var(--color-primary)" : "#fff",
-              borderColor: p === page ? "var(--color-primary)" : "var(--color-border)",
-              color: p === page ? "#fff" : "var(--color-text-primary)",
-              fontWeight: p === page ? 500 : 400,
+              backgroundColor: p === page ? "var(--primary)" : "var(--card)",
+              borderColor: p === page ? "var(--primary)" : "var(--border)",
+              color: p === page ? "#fff" : "var(--text1)",
+              fontWeight: p === page ? 600 : 500,
             }}
           >
             {p}
           </button>
         ))}
         <button
-          style={{ ...btnBase, color: page >= totalPages ? "var(--color-text-muted)" : "var(--color-text-primary)" }}
+          style={{ ...btnBase, color: page >= totalPages ? "var(--text3)" : "var(--text1)" }}
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
         >

@@ -2,7 +2,7 @@ import ModuleEmptyState from "@/components/common/ModuleEmptyState";
 import AddButton from "@/components/common/AddButton";
 
 interface InspectionEmptyStateProps {
-  onCreate: () => void;
+  onCreate?: () => void;
 }
 
 export default function InspectionEmptyState({ onCreate }: InspectionEmptyStateProps) {
@@ -10,7 +10,7 @@ export default function InspectionEmptyState({ onCreate }: InspectionEmptyStateP
     <ModuleEmptyState
       title="Хяналт шалгалт байхгүй"
       description="Дотоод хяналт шалгалтын бүртгэл байхгүй байна."
-      action={<AddButton label="Шалгалт нэмэх" onClick={onCreate} />}
+      action={onCreate ? <AddButton label="Шалгалт нэмэх" onClick={onCreate} /> : undefined}
     />
   );
 }

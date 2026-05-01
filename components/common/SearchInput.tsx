@@ -16,7 +16,7 @@ export default function SearchInput({ value, onChange, placeholder = "Хайх..
           left: 10,
           top: "50%",
           transform: "translateY(-50%)",
-          color: "var(--color-text-muted)",
+          color: "var(--text3)",
           pointerEvents: "none",
         }}
       />
@@ -29,17 +29,25 @@ export default function SearchInput({ value, onChange, placeholder = "Хайх..
           height: 34,
           paddingLeft: 32,
           paddingRight: 12,
-          border: "1px solid var(--color-border)",
-          borderRadius: 20,
+          border: "1px solid var(--border)",
+          borderRadius: 7,
           fontSize: 13,
-          fontFamily: '"IBM Plex Sans", sans-serif',
-          color: "var(--color-text-primary)",
-          backgroundColor: "var(--color-surface)",
+          color: "var(--text1)",
+          backgroundColor: "var(--inputBg)",
           outline: "none",
           width: 220,
+          transition: "border-color 120ms, box-shadow 120ms, background-color 120ms",
         }}
-        onFocus={(e) => { e.currentTarget.style.borderColor = "var(--color-primary)"; e.currentTarget.style.boxShadow = "0 0 0 2px var(--color-primary-light)"; }}
-        onBlur={(e) => { e.currentTarget.style.borderColor = "var(--color-border)"; e.currentTarget.style.boxShadow = "none"; }}
+        onFocus={(e) => {
+          e.currentTarget.style.borderColor = "var(--primary)";
+          e.currentTarget.style.backgroundColor = "var(--card)";
+          e.currentTarget.style.boxShadow = "0 0 0 3px var(--color-primary-light)";
+        }}
+        onBlur={(e) => {
+          e.currentTarget.style.borderColor = "var(--border)";
+          e.currentTarget.style.backgroundColor = "var(--inputBg)";
+          e.currentTarget.style.boxShadow = "none";
+        }}
       />
     </div>
   );

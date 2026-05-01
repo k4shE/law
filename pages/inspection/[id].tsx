@@ -91,10 +91,8 @@ function InspectionDetailPage() {
       <FormPage
         title={`Дотоод хяналт шалгалт #${id}`}
         backHref="/inspection"
-        maxWidth={900}
       >
-        {/* Tabs */}
-        <div style={{ borderBottom: "1px solid var(--color-border)", marginBottom: 24, marginLeft: -32, marginRight: -32, paddingLeft: 32 }}>
+        <div style={{ borderBottom: "1px solid var(--border)", marginBottom: 24, marginLeft: -32, marginRight: -32, paddingLeft: 32 }}>
           <nav style={{ display: "flex", gap: 0 }}>
             {TABS.map((t) => (
               <button
@@ -102,13 +100,12 @@ function InspectionDetailPage() {
                 onClick={() => setTab(t.key)}
                 style={{
                   padding: "10px 20px",
-                  fontSize: 13,
-                  fontFamily: '"IBM Plex Sans", sans-serif',
-                  fontWeight: tab === t.key ? 500 : 400,
-                  color: tab === t.key ? "var(--color-primary)" : "var(--color-text-secondary)",
+                  fontSize: 13.5,
+                  fontWeight: tab === t.key ? 600 : 500,
+                  color: tab === t.key ? "var(--primary)" : "var(--text2)",
                   border: "none",
                   background: "none",
-                  borderBottom: tab === t.key ? "2px solid var(--color-primary)" : "2px solid transparent",
+                  borderBottom: tab === t.key ? "2px solid var(--primary)" : "2px solid transparent",
                   marginBottom: -1,
                   cursor: "pointer",
                   transition: "color 100ms",
@@ -121,7 +118,7 @@ function InspectionDetailPage() {
         </div>
 
         {isLoading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--text3)", fontSize: 14 }}>
             Ачааллаж байна...
           </div>
         ) : (
@@ -138,12 +135,19 @@ function InspectionDetailPage() {
                       onClick={handleDocUpload}
                       disabled={isUploading}
                       style={{
-                        padding: "7px 18px", fontSize: 13,
-                        fontFamily: '"IBM Plex Sans", sans-serif',
-                        backgroundColor: "var(--color-primary)", color: "#fff",
-                        border: "none", borderRadius: 6, cursor: "pointer",
+                        padding: "8px 18px",
+                        fontSize: 13.5,
+                        fontWeight: 600,
+                        backgroundColor: "var(--primary)",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: 8,
+                        cursor: "pointer",
                         opacity: isUploading ? 0.7 : 1,
+                        transition: "background-color 100ms, opacity 100ms",
                       }}
+                      onMouseEnter={(e) => { if (!isUploading) (e.currentTarget as HTMLButtonElement).style.backgroundColor = "var(--primaryH)"; }}
+                      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "var(--primary)"; }}
                     >
                       {isUploading ? "Хадгалж байна..." : "Хадгалах"}
                     </button>

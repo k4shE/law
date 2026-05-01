@@ -1,4 +1,3 @@
-import { cn } from "@/lib/utils";
 import { AlertCircle, CheckCircle, Info } from "lucide-react";
 
 type AlertVariant = "info" | "success" | "error";
@@ -8,17 +7,46 @@ interface AlertProps {
   message: string;
 }
 
-const CONFIGS: Record<AlertVariant, { icon: React.ReactNode; classes: string }> = {
-  info: { icon: <Info className="w-4 h-4" />, classes: "bg-blue-50 text-blue-700 border-blue-200" },
-  success: { icon: <CheckCircle className="w-4 h-4" />, classes: "bg-green-50 text-green-700 border-green-200" },
-  error: { icon: <AlertCircle className="w-4 h-4" />, classes: "bg-red-50 text-red-700 border-red-200" },
+const VARIANT_VARS: Record<AlertVariant, { bg: string; fg: string; border: string; icon: React.ReactNode }> = {
+  info: {
+    bg: "var(--color-primary-light)",
+    fg: "var(--color-primary)",
+    border: "var(--color-primary-light)",
+    icon: <Info size={16} />,
+  },
+  success: {
+    bg: "var(--color-success-light)",
+    fg: "var(--color-success)",
+    border: "var(--color-success-light)",
+    icon: <CheckCircle size={16} />,
+  },
+  error: {
+    bg: "var(--color-danger-light)",
+    fg: "var(--color-danger)",
+    border: "var(--color-danger-light)",
+    icon: <AlertCircle size={16} />,
+  },
 };
 
 export default function Alert({ variant = "info", message }: AlertProps) {
-  const { icon, classes } = CONFIGS[variant];
+  const v = VARIANT_VARS[variant];
   return (
-    <div className={cn("flex items-center gap-2 border rounded-md px-4 py-3 text-sm", classes)}>
-      {icon}
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        gap: 8,
+        padding: "10px 14px",
+        borderRadius: 8,
+        border: `1px solid ${v.border}`,
+        backgroundColor: v.bg,
+        color: v.fg,
+        fontSize: 13.5,
+        fontWeight: 500,
+        lineHeight: 1.4,
+      }}
+    >
+      {v.icon}
       <span>{message}</span>
     </div>
   );

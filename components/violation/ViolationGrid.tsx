@@ -11,11 +11,19 @@ interface ViolationGridProps {
 
 export default function ViolationGrid({ items, onEdit, onDelete }: ViolationGridProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+        gap: 16,
+      }}
+    >
       {items.map((item) => (
         <Card key={item.id}>
-          <div className="flex items-start justify-between">
-            <span className="text-sm font-medium text-gray-900">{item.inspectedOrg}</span>
+          <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
+            <span style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text1)", lineHeight: 1.4 }}>
+              {item.inspectedOrg}
+            </span>
             <EllipsisMenu
               items={[
                 { label: "Засах", onClick: () => onEdit(item) },
@@ -23,12 +31,37 @@ export default function ViolationGrid({ items, onEdit, onDelete }: ViolationGrid
               ]}
             />
           </div>
-          <p className="mt-2 text-sm text-gray-600 line-clamp-2">{item.summary}</p>
-          <div className="mt-3 flex items-center justify-between">
-            <span className="text-sm font-semibold text-red-600">{formatMoney(item.amount)}</span>
-            <span className="text-xs text-gray-500">{item.offenderName}</span>
+          <p
+            style={{
+              marginTop: 8,
+              fontSize: 13,
+              color: "var(--text2)",
+              lineHeight: 1.5,
+              display: "-webkit-box",
+              WebkitBoxOrient: "vertical",
+              WebkitLineClamp: 2,
+              overflow: "hidden",
+            }}
+          >
+            {item.summary}
+          </p>
+          <div
+            style={{
+              marginTop: 12,
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <span style={{ fontSize: 13.5, fontWeight: 700, color: "var(--color-danger)" }}>
+              {formatMoney(item.amount)}
+            </span>
+            <span style={{ fontSize: 12, color: "var(--text3)", lineHeight: 1.4 }}>{item.offenderName}</span>
           </div>
-          <div className="mt-2 text-xs text-gray-400">{item.violatedLaw} · {item.article}</div>
+          <div style={{ marginTop: 8, fontSize: 12, color: "var(--text3)", lineHeight: 1.4 }}>
+            {item.violatedLaw} · {item.article}
+          </div>
         </Card>
       ))}
     </div>

@@ -12,7 +12,16 @@ export default function CallbackPage() {
     if (typeof token === "string") {
       // In production, validate and decode the token here.
       setAuth(
-        { id: "1", username: "user", fullName: "Хэрэглэгч", role: "inspector", organizationId: "1" },
+        {
+          id: "1",
+          username: "user",
+          fullName: "Хэрэглэгч",
+          role: "inspector",
+          organizationId: "1",
+          modules: [],
+          permissions: [],
+          rule: null,
+        },
         token
       );
       router.replace("/dashboard");
@@ -20,8 +29,15 @@ export default function CallbackPage() {
   }, [router, setAuth]);
 
   return (
-    <div className="flex items-center justify-center min-h-screen">
-      <p className="text-sm text-gray-500">Нэвтэрч байна...</p>
+    <div
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: "100vh",
+      }}
+    >
+      <p style={{ fontSize: 13.5, color: "var(--text3)" }}>Нэвтэрч байна...</p>
     </div>
   );
 }

@@ -18,12 +18,12 @@ export default function ListHeader({ title, description, actions }: ListHeaderPr
       <div>
         <h2
           style={{
-            fontFamily: '"DM Serif Display", serif',
             fontSize: 22,
-            fontWeight: 400,
-            color: "var(--color-text-primary)",
+            fontWeight: 700,
+            color: "var(--text1)",
             margin: 0,
-            lineHeight: 1.25,
+            lineHeight: 1.3,
+            letterSpacing: 0,
           }}
         >
           {title}
@@ -33,8 +33,8 @@ export default function ListHeader({ title, description, actions }: ListHeaderPr
             style={{
               marginTop: 3,
               fontSize: 13,
-              color: "var(--color-text-muted)",
-              fontFamily: '"IBM Plex Sans", sans-serif',
+              color: "var(--text3)",
+              lineHeight: 1.5,
               margin: "3px 0 0",
             }}
           >

@@ -44,7 +44,7 @@ function EditInspectionPlanPage() {
       <Head><title>Төлөвлөгөө засах</title></Head>
       <FormPage title="Хяналт шалгалтын төлөвлөгөө засах" backHref="/inspection-plan">
         {isLoading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--text3)", fontSize: 14 }}>
             Ачааллаж байна...
           </div>
         ) : !item ? (

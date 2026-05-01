@@ -7,9 +7,9 @@ interface LabelProps extends LabelHTMLAttributes<HTMLLabelElement> {
 
 export default function Label({ children, required, className, ...rest }: LabelProps) {
   return (
-    <label {...rest} className={cn("block text-sm font-medium text-gray-700 mb-1", className)}>
+    <label {...rest} className={cn("field-label", className)}>
       {children}
-      {required && <span className="ml-1 text-red-500">*</span>}
+      {required && <span style={{ marginLeft: 4, color: "var(--color-danger)" }}>*</span>}
     </label>
   );
 }

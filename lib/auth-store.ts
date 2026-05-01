@@ -1,19 +1,35 @@
 import { create } from "zustand";
 
-export type UserRole = "admin" | "inspector" | "viewer";
+export type UserRole = "sysadmin" | "org_admin" | "user" | "inspector";
+
+export type Action = "read" | "create" | "update" | "delete";
+
+export interface RoleRule {
+  scope: "all" | "org";
+  actions: Action[];
+  canManagePermissions: boolean;
+  canManageUsersAllOrgs: boolean;
+}
 
 export interface AuthUser {
   id: string;
   username: string;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
   fullName: string;
   role: UserRole;
-  organizationId: string;
+  organizationId: string | null;
+  modules: string[];
+  permissions: string[];
+  rule: RoleRule | null;
 }
 
 interface AuthState {
   user: AuthUser | null;
   accessToken: string | null;
   setAuth: (user: AuthUser, token: string, refreshToken?: string) => void;
+  setUser: (user: AuthUser) => void;
   clearAuth: () => void;
   rehydrate: () => void;
 }
@@ -29,6 +45,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (refreshToken) localStorage.setItem("refresh_token", refreshToken);
     }
     set({ user, accessToken });
+  },
+
+  setUser: (user) => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("auth_user", JSON.stringify(user));
+    }
+    set({ user });
   },
 
   clearAuth: () => {

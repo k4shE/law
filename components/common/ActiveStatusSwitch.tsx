@@ -1,5 +1,3 @@
-import { cn } from "@/lib/utils";
-
 interface ActiveStatusSwitchProps {
   active: boolean;
   onChange: (active: boolean) => void;
@@ -14,17 +12,31 @@ export default function ActiveStatusSwitch({ active, onChange, disabled }: Activ
       aria-checked={active}
       disabled={disabled}
       onClick={() => onChange(!active)}
-      className={cn(
-        "relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none",
-        active ? "bg-blue-600" : "bg-gray-300",
-        disabled && "opacity-50 cursor-not-allowed"
-      )}
+      style={{
+        position: "relative",
+        display: "inline-flex",
+        alignItems: "center",
+        height: 24,
+        width: 44,
+        borderRadius: 99,
+        border: "none",
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.5 : 1,
+        backgroundColor: active ? "var(--primary)" : "var(--inputBorder)",
+        transition: "background-color 150ms",
+      }}
     >
       <span
-        className={cn(
-          "inline-block h-4 w-4 rounded-full bg-white shadow transition-transform",
-          active ? "translate-x-6" : "translate-x-1"
-        )}
+        style={{
+          display: "inline-block",
+          height: 16,
+          width: 16,
+          borderRadius: "50%",
+          backgroundColor: "#fff",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.2)",
+          transform: active ? "translateX(24px)" : "translateX(4px)",
+          transition: "transform 150ms",
+        }}
       />
     </button>
   );

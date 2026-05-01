@@ -8,9 +8,13 @@ const apiClient = axios.create({
 
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
-    const token = localStorage.getItem("access_token");
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    const url = config.url ?? "";
+    const isPublicAuth = url.startsWith("/auth/login") || url.startsWith("/auth/register") || url.startsWith("/auth/refresh");
+    if (!isPublicAuth) {
+      const token = localStorage.getItem("access_token");
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
   }
   return config;

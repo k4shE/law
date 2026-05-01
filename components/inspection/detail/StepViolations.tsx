@@ -13,40 +13,52 @@ interface StepViolationsProps {
   totalAmount: number;
 }
 
+const TD: React.CSSProperties = {
+  padding: "12px 16px",
+  fontSize: 13.5,
+  lineHeight: 1.4,
+};
+
 export default function StepViolations({ violations, totalAmount }: StepViolationsProps) {
   return (
     <div>
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600 uppercase text-xs">
+      <div style={{ overflowX: "auto" }}>
+        <table className="striped-table">
+          <thead>
             <tr>
-              <th className="px-4 py-3 text-left">Холбогдогч</th>
-              <th className="px-4 py-3 text-left">Зөрчлийн агуулга</th>
-              <th className="px-4 py-3 text-left">Мөнгөн дүн</th>
-              <th className="px-4 py-3 text-left">Зөрчигдсэн хууль</th>
+              <th>Холбогдогч</th>
+              <th>Зөрчлийн агуулга</th>
+              <th>Мөнгөн дүн</th>
+              <th>Зөрчигдсөн хууль</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-100">
+          <tbody>
             {violations.map((v) => (
-              <tr key={v.id} className="hover:bg-gray-50">
-                <td className="px-4 py-3 text-gray-900">{v.offenderName}</td>
-                <td className="px-4 py-3 text-gray-600 max-w-xs truncate">{v.summary}</td>
-                <td className="px-4 py-3 text-red-600 font-medium">{formatMoney(v.amount)}</td>
-                <td className="px-4 py-3 text-gray-600">{v.violatedLaw}</td>
+              <tr key={v.id}>
+                <td style={{ ...TD, color: "var(--text1)" }}>{v.offenderName}</td>
+                <td style={{ ...TD, color: "var(--text2)", maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  {v.summary}
+                </td>
+                <td style={{ ...TD, color: "var(--color-danger)" }}>{formatMoney(v.amount)}</td>
+                <td style={{ ...TD, color: "var(--text2)" }}>{v.violatedLaw}</td>
               </tr>
             ))}
           </tbody>
-          <tfoot>
-            <tr className="bg-gray-50 font-semibold text-sm">
-              <td colSpan={2} className="px-4 py-3 text-gray-700">Нийт дүн</td>
-              <td className="px-4 py-3 text-red-600">{formatMoney(totalAmount)}</td>
-              <td />
-            </tr>
-          </tfoot>
+          {violations.length > 0 && (
+            <tfoot>
+              <tr>
+                <td colSpan={2} style={{ ...TD, color: "var(--text1)" }}>Нийт дүн</td>
+                <td style={{ ...TD, color: "var(--color-danger)" }}>{formatMoney(totalAmount)}</td>
+                <td />
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       {violations.length === 0 && (
-        <p className="py-12 text-center text-sm text-gray-500">Зөрчил илрээгүй</p>
+        <p style={{ padding: "48px 0", textAlign: "center", fontSize: 13.5, color: "var(--text3)", lineHeight: 1.5, margin: 0 }}>
+          Зөрчил илрээгүй
+        </p>
       )}
     </div>
   );

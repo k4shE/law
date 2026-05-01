@@ -11,8 +11,8 @@ export interface Attachment {
   url: string;
 }
 
-const API_ORIGIN = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5238/api/v1")
-  .replace(/\/api\/v\d+.*$/, "");
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5238/api")
+  .replace(/\/api(\/v\d+)?.*$/, "");
 
 export function fileUrl(path: string): string {
   return `${API_ORIGIN}${path}`;

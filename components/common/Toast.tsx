@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { CheckCircle, XCircle, X } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 export type ToastType = "success" | "error";
 
@@ -19,15 +18,42 @@ export default function Toast({ message, type, onDismiss, duration = 3000 }: Toa
 
   return (
     <div
-      className={cn(
-        "fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white text-sm",
-        type === "success" ? "bg-green-600" : "bg-red-600"
-      )}
+      style={{
+        position: "fixed",
+        bottom: 24,
+        right: 24,
+        zIndex: 50,
+        display: "flex",
+        alignItems: "center",
+        gap: 12,
+        padding: "12px 16px",
+        borderRadius: 8,
+        boxShadow: "var(--shadow-modal)",
+        color: "#fff",
+        fontSize: 13.5,
+        fontWeight: 500,
+        lineHeight: 1.4,
+        backgroundColor:
+          type === "success" ? "var(--color-success)" : "var(--color-danger)",
+      }}
     >
-      {type === "success" ? <CheckCircle className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
+      {type === "success" ? <CheckCircle size={20} /> : <XCircle size={20} />}
       <span>{message}</span>
-      <button onClick={onDismiss} className="ml-2 hover:opacity-75">
-        <X className="w-4 h-4" />
+      <button
+        onClick={onDismiss}
+        style={{
+          marginLeft: 6,
+          background: "transparent",
+          border: "none",
+          color: "#fff",
+          cursor: "pointer",
+          opacity: 0.85,
+          display: "flex",
+        }}
+        onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = "1"; }}
+        onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = "0.85"; }}
+      >
+        <X size={16} />
       </button>
     </div>
   );

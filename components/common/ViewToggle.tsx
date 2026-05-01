@@ -9,7 +9,7 @@ interface ViewToggleProps {
 
 export default function ViewToggle({ view, onChange }: ViewToggleProps) {
   return (
-    <div style={{ display: "flex", border: "1px solid var(--color-border)", borderRadius: 20, overflow: "hidden" }}>
+    <div style={{ display: "flex", border: "1px solid var(--border)", borderRadius: 7, overflow: "hidden", backgroundColor: "var(--card)" }}>
       {(["list", "grid"] as ViewMode[]).map((v) => {
         const active = view === v;
         const Icon = v === "list" ? LayoutList : LayoutGrid;
@@ -25,8 +25,8 @@ export default function ViewToggle({ view, onChange }: ViewToggleProps) {
               alignItems: "center",
               justifyContent: "center",
               border: "none",
-              backgroundColor: active ? "var(--color-primary)" : "#fff",
-              color: active ? "#fff" : "var(--color-text-muted)",
+              backgroundColor: active ? "var(--primary)" : "transparent",
+              color: active ? "#fff" : "var(--text3)",
               cursor: "pointer",
               transition: "background-color 100ms, color 100ms",
             }}

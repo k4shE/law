@@ -15,19 +15,19 @@ export default function AddButton({ label = "Нэмэх", onClick }: AddButtonPr
         gap: 6,
         height: 36,
         padding: "0 16px",
-        backgroundColor: "var(--color-primary)",
+        backgroundColor: "var(--primary)",
         color: "#fff",
         border: "none",
-        borderRadius: 20,
+        borderRadius: 7,
         fontSize: 13,
-        fontWeight: 500,
-        fontFamily: '"IBM Plex Sans", sans-serif',
+        fontWeight: 600,
+        lineHeight: 1.4,
         cursor: "pointer",
         transition: "background-color 100ms",
         whiteSpace: "nowrap",
       }}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "#15305a"; }}
-      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "var(--color-primary)"; }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "var(--primaryH)"; }}
+      onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.backgroundColor = "var(--primary)"; }}
     >
       <Plus size={15} strokeWidth={2.5} />
       {label}

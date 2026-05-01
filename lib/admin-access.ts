@@ -1,19 +1,32 @@
-import type { UserRole } from "./auth-store";
+import type { Action, AuthUser, UserRole } from "./auth-store";
 
-const ROLE_HIERARCHY: Record<UserRole, number> = {
-  admin: 3,
-  inspector: 2,
-  viewer: 1,
+export function can(user: AuthUser | null, module: string, action: Action): boolean {
+  if (!user) return false;
+  return user.permissions.includes(`${module}:${action}`);
+}
+
+export function canSeeModule(user: AuthUser | null, module: string): boolean {
+  if (!user) return false;
+  return user.modules.includes(module);
+}
+
+export function isSysadmin(user: AuthUser | null): boolean {
+  return user?.role === "sysadmin";
+}
+
+export function isOrgScoped(user: AuthUser | null): boolean {
+  return user?.rule?.scope === "org";
+}
+
+export function isReadOnly(user: AuthUser | null): boolean {
+  if (!user) return true;
+  const acts = user.rule?.actions ?? [];
+  return acts.length === 1 && acts[0] === "read";
+}
+
+export const ROLE_LABEL: Record<UserRole, string> = {
+  sysadmin:  "Системийн админ",
+  org_admin: "Админ",
+  user:      "Хэрэглэгч",
+  inspector: "Хяналт шалгагч",
 };
-
-export function hasRole(userRole: UserRole, required: UserRole): boolean {
-  return ROLE_HIERARCHY[userRole] >= ROLE_HIERARCHY[required];
-}
-
-export function isAdmin(role: UserRole): boolean {
-  return role === "admin";
-}
-
-export function canEdit(role: UserRole): boolean {
-  return hasRole(role, "inspector");
-}

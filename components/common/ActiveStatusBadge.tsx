@@ -1,5 +1,3 @@
-import { cn } from "@/lib/utils";
-
 interface ActiveStatusBadgeProps {
   active: boolean;
 }
@@ -7,11 +5,27 @@ interface ActiveStatusBadgeProps {
 export default function ActiveStatusBadge({ active }: ActiveStatusBadgeProps) {
   return (
     <span
-      className={cn(
-        "inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium",
-        active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
-      )}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: 6,
+        padding: "3px 10px",
+        borderRadius: 99,
+        fontSize: 12,
+        fontWeight: 600,
+        lineHeight: 1.4,
+        background: active ? "var(--pill-active-bg)" : "var(--pill-inactive-bg)",
+        color: active ? "var(--pill-active-fg)" : "var(--pill-inactive-fg)",
+      }}
     >
+      <span
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: "50%",
+          background: active ? "var(--pill-active-dot)" : "var(--pill-inactive-dot)",
+        }}
+      />
       {active ? "Идэвхтэй" : "Идэвхгүй"}
     </span>
   );

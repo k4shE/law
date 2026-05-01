@@ -1,5 +1,5 @@
-import { cn } from "@/lib/utils";
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, CSSProperties } from "react";
+import { useState } from "react";
 
 type Variant = "primary" | "secondary" | "danger" | "ghost";
 type Size = "sm" | "md" | "lg";
@@ -9,38 +9,71 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: Size;
 }
 
-const VARIANT_CLASSES: Record<Variant, string> = {
-  primary: "bg-blue-600 text-white hover:bg-blue-700",
-  secondary: "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50",
-  danger: "bg-red-600 text-white hover:bg-red-700",
-  ghost: "text-gray-600 hover:bg-gray-100",
+const SIZE_STYLES: Record<Size, CSSProperties> = {
+  sm: { padding: "6px 12px", fontSize: 12, height: 30 },
+  md: { padding: "8px 16px", fontSize: 13.5, height: 36 },
+  lg: { padding: "10px 20px", fontSize: 15, height: 42 },
 };
 
-const SIZE_CLASSES: Record<Size, string> = {
-  sm: "px-3 py-1.5 text-xs",
-  md: "px-4 py-2 text-sm",
-  lg: "px-5 py-2.5 text-base",
-};
+function getVariantStyles(variant: Variant, hover: boolean): CSSProperties {
+  switch (variant) {
+    case "primary":
+      return {
+        backgroundColor: hover ? "var(--primaryH)" : "var(--primary)",
+        color: "#fff",
+        border: "1px solid transparent",
+      };
+    case "secondary":
+      return {
+        backgroundColor: "var(--card)",
+        color: "var(--text2)",
+        border: `1px solid ${hover ? "var(--primary)" : "var(--border)"}`,
+      };
+    case "danger":
+      return {
+        backgroundColor: hover ? "#a73223" : "var(--color-danger)",
+        color: "#fff",
+        border: "1px solid transparent",
+      };
+    case "ghost":
+      return {
+        backgroundColor: hover ? "var(--navHoverBg)" : "transparent",
+        color: "var(--text2)",
+        border: "1px solid transparent",
+      };
+  }
+}
 
 export default function Button({
   variant = "primary",
   size = "md",
-  className,
   disabled,
   children,
+  style,
   ...rest
 }: ButtonProps) {
+  const [hover, setHover] = useState(false);
   return (
     <button
       {...rest}
       disabled={disabled}
-      className={cn(
-        "inline-flex items-center justify-center gap-2 font-medium rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500",
-        VARIANT_CLASSES[variant],
-        SIZE_CLASSES[size],
-        disabled && "opacity-50 cursor-not-allowed",
-        className
-      )}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 6,
+        fontWeight: 600,
+        lineHeight: 1.4,
+        borderRadius: 8,
+        cursor: disabled ? "not-allowed" : "pointer",
+        opacity: disabled ? 0.5 : 1,
+        transition: "background-color 120ms, border-color 120ms, color 120ms",
+        ...SIZE_STYLES[size],
+        ...getVariantStyles(variant, hover && !disabled),
+        ...style,
+      }}
     >
       {children}
     </button>

@@ -2,7 +2,7 @@ import ModuleEmptyState from "@/components/common/ModuleEmptyState";
 import AddButton from "@/components/common/AddButton";
 
 interface OrganizationEmptyStateProps {
-  onCreate: () => void;
+  onCreate?: () => void;
 }
 
 export default function OrganizationEmptyState({ onCreate }: OrganizationEmptyStateProps) {
@@ -10,7 +10,7 @@ export default function OrganizationEmptyState({ onCreate }: OrganizationEmptySt
     <ModuleEmptyState
       title="Байгууллага байхгүй"
       description="Системд бүртгэгдсэн байгууллага байхгүй байна."
-      action={<AddButton label="Байгууллага нэмэх" onClick={onCreate} />}
+      action={onCreate ? <AddButton label="Байгууллага нэмэх" onClick={onCreate} /> : undefined}
     />
   );
 }

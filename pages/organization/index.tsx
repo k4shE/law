@@ -3,6 +3,8 @@ import { useState } from "react";
 import { useRouter } from "next/router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { withAuth } from "@/lib/with-auth";
+import { useAuthStore } from "@/lib/auth-store";
+import { isSysadmin } from "@/lib/admin-access";
 import { useGridViewPreference } from "@/lib/useGridViewPreference";
 import { listOrganizations, deleteOrganization } from "@/lib/services/organization.service";
 import type { Organization } from "@/components/organization/OrganizationList";
@@ -21,6 +23,8 @@ const PAGE_SIZE = 20;
 function OrganizationIndexPage() {
   const router = useRouter();
   const qc = useQueryClient();
+  const user = useAuthStore((s) => s.user);
+  const editable = isSysadmin(user);
   const [view, setView] = useGridViewPreference("organization");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -59,16 +63,18 @@ function OrganizationIndexPage() {
           <>
             <SearchInput value={search} onChange={(v) => { setSearch(v); setPage(1); }} />
             <ViewToggle view={view} onChange={setView} />
-            <AddButton label="Байгууллага нэмэх" onClick={() => router.push("/organization/new")} />
+            {editable && (
+              <AddButton label="Байгууллага нэмэх" onClick={() => router.push("/organization/new")} />
+            )}
           </>
         }
       />
 
-      <div style={{ backgroundColor: "#fff", border: "1px solid var(--color-border)", borderRadius: 8, boxShadow: "0 1px 3px rgba(0,0,0,0.06)", overflow: "hidden" }}>
+      <div style={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: 12, boxShadow: "var(--shadow-card)", overflow: "hidden" }}>
         {isLoading ? (
-          <div style={{ padding: 40, textAlign: "center", color: "var(--color-text-muted)", fontSize: 14 }}>Ачааллаж байна...</div>
+          <div style={{ padding: 40, textAlign: "center", color: "var(--text3)", fontSize: 14 }}>Ачааллаж байна...</div>
         ) : items.length === 0 ? (
-          <OrganizationEmptyState onCreate={() => router.push("/organization/new")} />
+          <OrganizationEmptyState onCreate={editable ? () => router.push("/organization/new") : undefined} />
         ) : view === "list" ? (
           <OrganizationList
             items={items}

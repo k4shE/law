@@ -29,19 +29,24 @@ export default function ModalShell({ title, onClose, children, size = "md" }: Mo
         padding: 16,
       }}
     >
-      {/* Backdrop */}
       <div
         onClick={onClose}
-        style={{ position: "absolute", inset: 0, backgroundColor: "rgba(15,28,46,0.45)", backdropFilter: "blur(1px)" }}
+        style={{
+          position: "absolute",
+          inset: 0,
+          backgroundColor: "var(--modal-backdrop)",
+          backdropFilter: "blur(2px)",
+          WebkitBackdropFilter: "blur(2px)",
+        }}
       />
 
-      {/* Panel */}
       <div
         style={{
           position: "relative",
-          backgroundColor: "#fff",
+          backgroundColor: "var(--card)",
+          border: "1px solid var(--border)",
           borderRadius: 10,
-          boxShadow: "0 20px 60px rgba(0,0,0,0.18)",
+          boxShadow: "var(--shadow-modal)",
           width: "100%",
           maxWidth: WIDTH[size],
           maxHeight: "90vh",
@@ -50,22 +55,21 @@ export default function ModalShell({ title, onClose, children, size = "md" }: Mo
           overflow: "hidden",
         }}
       >
-        {/* Header */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
             padding: "18px 24px",
-            borderBottom: "1px solid var(--color-border)",
+            borderBottom: "1px solid var(--border)",
           }}
         >
           <h2
             style={{
-              fontFamily: '"DM Serif Display", serif',
-              fontSize: 20,
-              fontWeight: 400,
-              color: "var(--color-text-primary)",
+              fontSize: 18,
+              fontWeight: 700,
+              color: "var(--text1)",
+              lineHeight: 1.4,
               margin: 0,
             }}
           >
@@ -83,14 +87,13 @@ export default function ModalShell({ title, onClose, children, size = "md" }: Mo
               background: "transparent",
               borderRadius: 6,
               cursor: "pointer",
-              color: "var(--color-text-muted)",
+              color: "var(--text3)",
             }}
           >
             <X size={18} />
           </button>
         </div>
 
-        {/* Body */}
         <div style={{ padding: "24px", overflowY: "auto", flex: 1 }}>{children}</div>
       </div>
     </div>

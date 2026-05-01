@@ -1,33 +1,18 @@
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { useAuthStore } from "@/lib/auth-store";
+import { isOrgScoped } from "@/lib/admin-access";
 import { useFilterStore, YEAR_OPTIONS } from "@/lib/filter-store";
+import { useThemeStore } from "@/lib/theme-store";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Download, LogOut } from "lucide-react";
+import { Search, Download, LogOut, Moon, Sun } from "lucide-react";
 import { listOrganizations } from "@/lib/services/organization.service";
 import { logout as apiLogout } from "@/lib/auth-api";
+import HeaderSelect from "./HeaderSelect";
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
 }
-
-const PILL_SELECT: React.CSSProperties = {
-  height: 34,
-  padding: "0 12px",
-  border: "1px solid var(--color-border)",
-  borderRadius: 20,
-  fontSize: 13,
-  fontFamily: '"IBM Plex Sans", sans-serif',
-  color: "var(--color-text-secondary)",
-  backgroundColor: "#fff",
-  cursor: "pointer",
-  outline: "none",
-  appearance: "none",
-  WebkitAppearance: "none",
-  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239BAABB' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-  backgroundRepeat: "no-repeat",
-  backgroundPosition: "right 10px center",
-  paddingRight: 28,
-};
 
 export default function Header() {
   const router = useRouter();
@@ -35,6 +20,17 @@ export default function Header() {
   const user = useAuthStore((s) => s.user);
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const { year, orgId, setYear, setOrgId } = useFilterStore();
+  const { theme, toggle } = useThemeStore();
+
+  // Org-scoped roles (org_admin, user) shouldn't see the picker — their data is
+  // already pinned to their own org server-side. Pin the filter to match so
+  // list pages don't pass an empty/foreign orgId.
+  const showOrgPicker = !isOrgScoped(user);
+  useEffect(() => {
+    if (!showOrgPicker && user?.organizationId && orgId !== user.organizationId) {
+      setOrgId(user.organizationId);
+    }
+  }, [showOrgPicker, user?.organizationId, orgId, setOrgId]);
 
   async function handleLogout() {
     try { await apiLogout(); } catch { /* ignore */ }
@@ -46,42 +42,42 @@ export default function Header() {
     queryKey: ["organizations"],
     queryFn: () => listOrganizations(),
     staleTime: Infinity,
+    enabled: showOrgPicker,
   });
 
   function handleExport() {
-    // TODO: implement CSV export
     alert("Экспорт хийж байна...");
   }
 
-  void pathname; // reserved for breadcrumb
+  void pathname;
 
   return (
     <header
       style={{
-        height: 64,
-        backgroundColor: "#fff",
-        borderBottom: "1px solid var(--color-border)",
+        height: 52,
+        backgroundColor: "var(--topbar)",
+        borderBottom: "1px solid var(--border)",
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 24px",
+        padding: "0 20px",
         flexShrink: 0,
         position: "sticky",
         top: 0,
         zIndex: 30,
-        gap: 16,
+        gap: 12,
       }}
     >
       {/* Search */}
-      <div style={{ position: "relative", flex: "0 0 280px" }}>
+      <div style={{ position: "relative", flex: "0 0 260px" }}>
         <Search
-          size={15}
+          size={14}
           style={{
             position: "absolute",
-            left: 12,
+            left: 11,
             top: "50%",
             transform: "translateY(-50%)",
-            color: "var(--color-text-muted)",
+            color: "var(--text3)",
             pointerEvents: "none",
           }}
         />
@@ -90,41 +86,41 @@ export default function Header() {
           placeholder="Хайх..."
           style={{
             width: "100%",
-            height: 36,
-            paddingLeft: 36,
-            paddingRight: 36,
-            border: "1px solid var(--color-border)",
-            borderRadius: 20,
+            height: 32,
+            paddingLeft: 32,
+            paddingRight: 32,
+            border: "1px solid var(--border)",
+            borderRadius: 7,
             fontSize: 13,
-            fontFamily: '"IBM Plex Sans", sans-serif',
-            color: "var(--color-text-primary)",
-            backgroundColor: "var(--color-surface)",
+            fontWeight: 400,
+            lineHeight: 1.4,
+            color: "var(--text1)",
+            backgroundColor: "var(--inputBg)",
             outline: "none",
           }}
           onFocus={(e) => {
-            e.currentTarget.style.borderColor = "var(--color-primary)";
-            e.currentTarget.style.backgroundColor = "#fff";
-            e.currentTarget.style.boxShadow = "0 0 0 3px var(--color-primary-light)";
+            e.currentTarget.style.borderColor = "var(--primary)";
+            e.currentTarget.style.backgroundColor = "var(--card)";
+            e.currentTarget.style.boxShadow = "0 0 0 3px var(--navActiveBg)";
           }}
           onBlur={(e) => {
-            e.currentTarget.style.borderColor = "var(--color-border)";
-            e.currentTarget.style.backgroundColor = "var(--color-surface)";
+            e.currentTarget.style.borderColor = "var(--border)";
+            e.currentTarget.style.backgroundColor = "var(--inputBg)";
             e.currentTarget.style.boxShadow = "none";
           }}
         />
         <kbd
           style={{
             position: "absolute",
-            right: 10,
+            right: 9,
             top: "50%",
             transform: "translateY(-50%)",
             fontSize: 10,
-            color: "var(--color-text-muted)",
-            backgroundColor: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
+            color: "var(--text3)",
+            backgroundColor: "var(--bg)",
+            border: "1px solid var(--border)",
             borderRadius: 4,
             padding: "1px 5px",
-            fontFamily: '"IBM Plex Sans", sans-serif',
             pointerEvents: "none",
           }}
         >
@@ -133,116 +129,145 @@ export default function Header() {
       </div>
 
       {/* Right controls */}
-      <div style={{ display: "flex", alignItems: "center", gap: 10, marginLeft: "auto" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
         {/* Year */}
-        <select
+        <HeaderSelect
+          width={110}
           value={String(year)}
-          onChange={(e) => setYear(Number(e.target.value))}
-          style={PILL_SELECT}
-        >
-          {YEAR_OPTIONS.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
-        </select>
+          onChange={(v) => setYear(Number(v))}
+          options={YEAR_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))}
+        />
 
-        {/* Org */}
-        <select
-          value={orgId}
-          onChange={(e) => setOrgId(e.target.value)}
-          style={{ ...PILL_SELECT, maxWidth: 180 }}
-        >
-          <option value="">Бүх байгууллага</option>
-          {orgs.map((o) => (
-            <option key={o.id} value={o.id}>
-              {o.code}
-            </option>
-          ))}
-        </select>
+        {/* Org — only sysadmin / inspector can switch */}
+        {showOrgPicker && (
+          <HeaderSelect
+            width={180}
+            value={orgId}
+            onChange={setOrgId}
+            placeholder="Бүх байгууллага"
+            options={[
+              { value: "", label: "Бүх байгууллага" },
+              ...orgs.map((o) => ({ value: o.id, label: o.code })),
+            ]}
+          />
+        )}
 
         {/* Export */}
         <button
           onClick={handleExport}
           style={{
-            height: 34,
-            padding: "0 14px",
+            height: 32,
+            padding: "0 12px",
             display: "flex",
             alignItems: "center",
             gap: 6,
-            border: "1px solid var(--color-border)",
-            borderRadius: 20,
-            backgroundColor: "#fff",
-            color: "var(--color-text-secondary)",
+            border: "1px solid var(--border)",
+            borderRadius: 7,
+            backgroundColor: "var(--inputBg)",
+            color: "var(--text1)",
             fontSize: 13,
-            fontFamily: '"IBM Plex Sans", sans-serif',
+            fontWeight: 400,
+            lineHeight: 1.4,
             cursor: "pointer",
             whiteSpace: "nowrap",
             transition: "border-color 100ms, color 100ms",
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--color-primary)";
-            (e.currentTarget as HTMLButtonElement).style.color = "var(--color-primary)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--primary)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--primary)";
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--color-border)";
-            (e.currentTarget as HTMLButtonElement).style.color = "var(--color-text-secondary)";
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--text1)";
           }}
         >
           <Download size={13} />
           Экспорт
         </button>
 
+        {/* Dark mode toggle */}
+        <button
+          onClick={toggle}
+          title={theme === "dark" ? "Гэрлэн горим" : "Харанхуй горим"}
+          style={{
+            width: 32,
+            height: 32,
+            border: "1px solid var(--border)",
+            borderRadius: 7,
+            backgroundColor: "var(--inputBg)",
+            color: "var(--text1)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            cursor: "pointer",
+            flexShrink: 0,
+            transition: "border-color 100ms, color 100ms",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--primary)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--primary)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--text1)";
+          }}
+        >
+          {theme === "dark" ? <Sun size={14} /> : <Moon size={14} />}
+        </button>
+
         {/* Avatar + logout */}
         {user && (
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div
-              title={user.fullName}
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <button
+              type="button"
+              onClick={() => router.push("/profile")}
+              title={`${user.fullName} — профайл`}
               style={{
-                width: 34,
-                height: 34,
+                width: 32,
+                height: 32,
                 borderRadius: "50%",
-                backgroundColor: "var(--color-primary)",
+                backgroundColor: "var(--primary)",
                 color: "#fff",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 fontSize: 12,
                 fontWeight: 600,
-                fontFamily: '"IBM Plex Sans", sans-serif',
-                cursor: "default",
+                cursor: "pointer",
                 flexShrink: 0,
-                border: "2px solid var(--color-primary-light)",
+                border: "2px solid var(--navActiveBg)",
+                padding: 0,
               }}
             >
               {initials(user.fullName)}
-            </div>
+            </button>
             <button
               onClick={handleLogout}
               title="Гарах"
               style={{
-                width: 34,
-                height: 34,
-                border: "1px solid var(--color-border)",
-                borderRadius: "50%",
-                backgroundColor: "#fff",
-                color: "var(--color-text-muted)",
+                width: 32,
+                height: 32,
+                border: "1px solid var(--border)",
+                borderRadius: 7,
+                backgroundColor: "var(--inputBg)",
+                color: "var(--text1)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
                 cursor: "pointer",
                 flexShrink: 0,
+                transition: "border-color 100ms, color 100ms",
               }}
               onMouseEnter={(e) => {
                 (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--color-danger)";
                 (e.currentTarget as HTMLButtonElement).style.color = "var(--color-danger)";
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--color-border)";
-                (e.currentTarget as HTMLButtonElement).style.color = "var(--color-text-muted)";
+                (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+                (e.currentTarget as HTMLButtonElement).style.color = "var(--text1)";
               }}
             >
-              <LogOut size={14} />
+              <LogOut size={13} />
             </button>
           </div>
         )}

@@ -22,34 +22,75 @@ interface StepDocumentsProps {
 export default function StepDocuments({ documents, onUpload }: StepDocumentsProps) {
   return (
     <div>
-      <div className="flex justify-end mb-4">
+      <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 16 }}>
         <button
           onClick={onUpload}
-          className="inline-flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-md hover:bg-gray-50"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 8,
+            padding: "8px 14px",
+            fontSize: 13.5,
+            fontWeight: 600,
+            border: "1px solid var(--border)",
+            borderRadius: 8,
+            backgroundColor: "var(--card)",
+            color: "var(--text2)",
+            cursor: "pointer",
+            transition: "border-color 100ms, color 100ms",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--primary)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--primary)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--text2)";
+          }}
         >
-          <Upload className="w-4 h-4" />
+          <Upload size={15} />
           Файл хавсаргах
         </button>
       </div>
       {documents.length === 0 ? (
-        <p className="py-12 text-center text-sm text-gray-500">Хавсаргасан файл байхгүй</p>
+        <p style={{ padding: "48px 0", textAlign: "center", fontSize: 13.5, color: "var(--text3)", margin: 0 }}>
+          Хавсаргасан файл байхгүй
+        </p>
       ) : (
-        <ul className="divide-y divide-gray-100">
+        <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
           {documents.map((doc) => (
-            <li key={doc.id} className="flex items-center gap-3 py-3">
-              <FileText className="w-5 h-5 text-gray-400 shrink-0" />
-              <div className="flex-1 min-w-0">
+            <li
+              key={doc.id}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 12,
+                padding: "12px 0",
+                borderTop: "1px solid var(--border)",
+              }}
+            >
+              <FileText size={20} style={{ color: "var(--text3)", flexShrink: 0 }} />
+              <div style={{ flex: 1, minWidth: 0 }}>
                 <a
                   href={doc.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-sm font-medium text-blue-600 hover:underline truncate block"
+                  style={{
+                    display: "block",
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    color: "var(--primary)",
+                    textDecoration: "none",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
                 >
                   {doc.name}
                 </a>
-                <span className="text-xs text-gray-400">{TYPE_LABELS[doc.type]}</span>
+                <span style={{ fontSize: 12, color: "var(--text3)" }}>{TYPE_LABELS[doc.type]}</span>
               </div>
-              <span className="text-xs text-gray-400 shrink-0">{doc.uploadedAt}</span>
+              <span style={{ fontSize: 12, color: "var(--text3)", flexShrink: 0 }}>{doc.uploadedAt}</span>
             </li>
           ))}
         </ul>

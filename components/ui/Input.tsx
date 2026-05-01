@@ -11,17 +11,24 @@ const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   ref
 ) {
   return (
-    <div className="w-full">
+    <div style={{ width: "100%" }}>
       <input
         ref={ref}
         {...rest}
-        className={cn(
-          "w-full border rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500",
-          error ? "border-red-500" : "border-gray-300",
-          className
-        )}
+        className={cn("field-input", error && "is-error", className)}
       />
-      {error && <p className="mt-1 text-xs text-red-600">{error}</p>}
+      {error && (
+        <p
+          style={{
+            marginTop: 4,
+            fontSize: 12,
+            color: "var(--color-danger)",
+            lineHeight: 1.4,
+          }}
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 });

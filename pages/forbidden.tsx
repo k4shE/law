@@ -6,13 +6,33 @@ export default function ForbiddenPage() {
   return (
     <>
       <Head><title>403 — Хандах эрхгүй</title></Head>
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <ShieldOff className="w-14 h-14 text-red-400 mb-4" />
-        <h1 className="text-2xl font-semibold text-gray-900">Хандах эрхгүй</h1>
-        <p className="mt-2 text-sm text-gray-500">
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "60vh",
+          textAlign: "center",
+        }}
+      >
+        <ShieldOff size={56} style={{ color: "var(--color-danger)", marginBottom: 16 }} />
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--text1)", lineHeight: 1.4, margin: 0 }}>
+          Хандах эрхгүй
+        </h1>
+        <p style={{ marginTop: 8, fontSize: 13.5, color: "var(--text3)", lineHeight: 1.5 }}>
           Энэ хуудсанд хандах зөвшөөрөл байхгүй байна.
         </p>
-        <Link href="/dashboard" className="mt-6 text-sm text-blue-600 hover:underline">
+        <Link
+          href="/dashboard"
+          style={{
+            marginTop: 24,
+            fontSize: 13.5,
+            fontWeight: 600,
+            color: "var(--primary)",
+            textDecoration: "none",
+          }}
+        >
           Дашбоард руу буцах
         </Link>
       </div>

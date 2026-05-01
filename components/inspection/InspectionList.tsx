@@ -6,23 +6,23 @@ import type { InspectionRecord } from "@/lib/services/inspection.service";
 
 export type { InspectionRecord as Inspection };
 
-const TYPE_BADGE: Record<InspectionType, { bg: string; color: string }> = {
-  planned:     { bg: "#E8EDF5", color: "#1B3A6B" },
-  preventive:  { bg: "#E6F4ED", color: "#1A7A4A" },
-  performance: { bg: "#FDF3DC", color: "#B45E0C" },
-  unplanned:   { bg: "#FDECEA", color: "#C0392B" },
+const TYPE_BADGE: Record<InspectionType, { dot: string; color: string }> = {
+  planned:     { dot: "var(--badge-blue-dot)",   color: "var(--badge-blue-fg)" },
+  preventive:  { dot: "var(--badge-orange-dot)", color: "var(--badge-orange-fg)" },
+  performance: { dot: "var(--badge-green-dot)",  color: "var(--badge-green-fg)" },
+  unplanned:   { dot: "var(--badge-purple-dot)", color: "var(--badge-purple-fg)" },
 };
 
-const TH_STYLE: React.CSSProperties = {
-  padding: "0 16px",
-  textAlign: "left",
-  fontFamily: '"IBM Plex Sans", sans-serif',
-  fontSize: 12,
-  fontWeight: 500,
-  color: "var(--color-text-secondary)",
-  textTransform: "uppercase",
-  letterSpacing: "0.05em",
-  whiteSpace: "nowrap",
+const ICON_BTN: React.CSSProperties = {
+  width: 28,
+  height: 28,
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "center",
+  border: "none",
+  background: "transparent",
+  borderRadius: 6,
+  cursor: "pointer",
 };
 
 interface Props {
@@ -35,94 +35,56 @@ interface Props {
 export default function InspectionList({ items, onView, onEdit, onDelete }: Props) {
   return (
     <div style={{ overflowX: "auto" }}>
-      <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
+      <table className="striped-table">
         <thead>
-          <tr style={{ background: "#F0F3F8", height: 40 }}>
-            <th style={TH_STYLE}>Байгууллага</th>
-            <th style={TH_STYLE}>Төрөл</th>
-            <th style={TH_STYLE}>Сэдэв</th>
-            <th style={TH_STYLE}>Хугацаа</th>
-            <th style={TH_STYLE}>Ахлагч</th>
-            <th style={{ ...TH_STYLE, textAlign: "right" }}>Мөнгөн дүн</th>
+          <tr>
+            <th>Байгууллага</th>
+            <th>Төрөл</th>
+            <th>Сэдэв</th>
+            <th>Хугацаа</th>
+            <th>Ахлагч</th>
+            <th style={{ textAlign: "right" }}>Мөнгөн дүн</th>
             <th style={{ width: 100 }} />
           </tr>
         </thead>
         <tbody>
-          {items.map((item, i) => {
-            const badge = TYPE_BADGE[item.type] ?? { bg: "#f0f0f0", color: "#555" };
+          {items.map((item) => {
+            const badge = TYPE_BADGE[item.type] ?? { dot: "var(--text3)", color: "var(--text2)" };
             return (
-              <tr
-                key={item.id}
-                style={{
-                  height: 48,
-                  borderBottom: "1px solid var(--color-border)",
-                  backgroundColor: i % 2 === 0 ? "#fff" : "#FAFBFC",
-                  transition: "background-color 100ms",
-                  cursor: "pointer",
-                }}
-                onClick={() => onView(item)}
-                onMouseEnter={(e) => {
-                  const row = e.currentTarget;
-                  row.style.backgroundColor = "var(--color-primary-light)";
-                  row.querySelector<HTMLElement>(".row-actions")!.style.opacity = "1";
-                }}
-                onMouseLeave={(e) => {
-                  const row = e.currentTarget;
-                  row.style.backgroundColor = i % 2 === 0 ? "#fff" : "#FAFBFC";
-                  row.querySelector<HTMLElement>(".row-actions")!.style.opacity = "0";
-                }}
-              >
-                <td style={{ padding: "0 16px", fontWeight: 500, color: "var(--color-text-primary)" }}>
+              <tr key={item.id} onClick={() => onView(item)} style={{ cursor: "pointer" }}>
+                <td style={{ padding: "12px 16px", color: "var(--text1)" }}>
                   {item.inspectedOrg}
                 </td>
-                <td style={{ padding: "0 16px" }}>
-                  <span
-                    style={{
-                      backgroundColor: badge.bg,
-                      color: badge.color,
-                      borderRadius: 999,
-                      padding: "3px 10px",
-                      fontSize: 11,
-                      fontWeight: 500,
-                    }}
-                  >
+                <td style={{ padding: "12px 16px" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, color: badge.color, fontSize: 12.5, whiteSpace: "nowrap" }}>
+                    <span style={{ width: 6, height: 6, borderRadius: "50%", background: badge.dot, flexShrink: 0 }} />
                     {inspectionTypeLabel(item.type)}
                   </span>
                 </td>
-                <td style={{ padding: "0 16px", color: "var(--color-text-secondary)", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                <td style={{ padding: "12px 16px", color: "var(--text2)", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                   {item.subject}
                 </td>
-                <td style={{ padding: "0 16px", color: "var(--color-text-secondary)", whiteSpace: "nowrap" }}>
-                  {format(new Date(item.startDate), "yyyy.MM.dd")} –{" "}
-                  {format(new Date(item.endDate), "yyyy.MM.dd")}
+                <td style={{ padding: "12px 16px", color: "var(--text2)", whiteSpace: "nowrap" }}>
+                  {format(new Date(item.startDate), "yyyy.MM.dd")} – {format(new Date(item.endDate), "yyyy.MM.dd")}
                 </td>
-                <td style={{ padding: "0 16px", color: "var(--color-text-secondary)" }}>
+                <td style={{ padding: "12px 16px", color: "var(--text2)" }}>
                   {item.teamLeader}
                 </td>
-                <td style={{ padding: "0 16px", textAlign: "right", fontFamily: "monospace", color: "var(--color-accent)", fontWeight: 500, whiteSpace: "nowrap" }}>
+                <td style={{ padding: "12px 16px", textAlign: "right", whiteSpace: "nowrap", color: item.violationAmount > 0 ? "var(--color-danger)" : "var(--text3)", fontSize: 13.5 }}>
                   {item.violationAmount > 0 ? formatMoney(item.violationAmount) : "—"}
                 </td>
-                <td style={{ padding: "0 12px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
+                <td style={{ padding: "12px 12px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
                   <div
                     className="row-actions"
-                    style={{ display: "flex", gap: 4, justifyContent: "flex-end", opacity: 0, transition: "opacity 100ms" }}
+                    style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}
                   >
-                    <button
-                      onClick={() => onView(item)}
-                      style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", borderRadius: 6, cursor: "pointer", color: "var(--color-text-secondary)" }}
-                    >
+                    <button onClick={() => onView(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Үзэх">
                       <Eye size={15} />
                     </button>
-                    <button
-                      onClick={() => onEdit(item)}
-                      style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", borderRadius: 6, cursor: "pointer", color: "var(--color-text-secondary)" }}
-                    >
+                    <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
                       <Pencil size={15} />
                     </button>
-                    <button
-                      onClick={() => onDelete(item)}
-                      style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", border: "none", background: "transparent", borderRadius: 6, cursor: "pointer", color: "var(--color-danger)" }}
-                    >
+                    <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
                       <Trash2 size={15} />
                     </button>
                   </div>

@@ -10,11 +10,24 @@ export default function Card({ children, className, onClick }: CardProps) {
   return (
     <div
       onClick={onClick}
-      className={cn(
-        "bg-white rounded-lg border border-gray-200 shadow-sm p-4",
-        onClick && "cursor-pointer hover:shadow-md transition-shadow",
-        className
-      )}
+      className={cn("surface-card", className)}
+      style={{
+        padding: 16,
+        cursor: onClick ? "pointer" : "default",
+        transition: "box-shadow 120ms, border-color 120ms",
+      }}
+      onMouseEnter={(e) => {
+        if (onClick) {
+          (e.currentTarget as HTMLDivElement).style.borderColor = "var(--primary)";
+          (e.currentTarget as HTMLDivElement).style.boxShadow = "0 4px 14px rgba(37, 99, 235, 0.15)";
+        }
+      }}
+      onMouseLeave={(e) => {
+        if (onClick) {
+          (e.currentTarget as HTMLDivElement).style.borderColor = "var(--border)";
+          (e.currentTarget as HTMLDivElement).style.boxShadow = "var(--shadow-card)";
+        }
+      }}
     >
       {children}
     </div>

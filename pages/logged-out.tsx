@@ -6,15 +6,37 @@ export default function LoggedOutPage() {
   return (
     <>
       <Head><title>Гарсан — ХЗДХЯ Хяналт шалгалт</title></Head>
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <LogOut className="w-14 h-14 text-gray-400 mb-4" />
-        <h1 className="text-2xl font-semibold text-gray-900">Системээс гарсан</h1>
-        <p className="mt-2 text-sm text-gray-500">
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "60vh",
+          textAlign: "center",
+        }}
+      >
+        <LogOut size={56} style={{ color: "var(--text3)", marginBottom: 16 }} />
+        <h1 style={{ fontSize: 22, fontWeight: 700, color: "var(--text1)", lineHeight: 1.4, margin: 0 }}>
+          Системээс гарсан
+        </h1>
+        <p style={{ marginTop: 8, fontSize: 13.5, color: "var(--text3)", lineHeight: 1.5 }}>
           Та системээс гарлаа. Дахин нэвтэрнэ үү.
         </p>
         <Link
           href="/login"
-          className="mt-6 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-md hover:bg-blue-700"
+          style={{
+            marginTop: 24,
+            display: "inline-block",
+            padding: "10px 20px",
+            backgroundColor: "var(--primary)",
+            color: "#fff",
+            fontSize: 13.5,
+            fontWeight: 600,
+            borderRadius: 8,
+            textDecoration: "none",
+            transition: "background-color 100ms",
+          }}
         >
           Нэвтрэх
         </Link>

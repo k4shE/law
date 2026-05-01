@@ -59,27 +59,60 @@ export default function AttachmentField({ entityId, entityType, files, onFilesCh
     gap: 8,
     padding: "6px 10px",
     borderRadius: 6,
-    border: "1px solid var(--color-border)",
-    backgroundColor: "#fafbfc",
+    border: "1px solid var(--border)",
+    backgroundColor: "var(--inputBg)",
     fontSize: 13,
-    fontFamily: '"IBM Plex Sans", sans-serif',
+    lineHeight: 1.4,
   };
 
   return (
-    <div style={{ marginTop: 24, paddingTop: 20, borderTop: "1px solid var(--color-border)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-        <span style={{ fontSize: 13, fontWeight: 500, color: "var(--color-text-primary)", fontFamily: '"IBM Plex Sans", sans-serif' }}>
+    <section style={{ marginTop: 28 }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          paddingBottom: 10,
+          marginBottom: 16,
+          borderBottom: "1px solid var(--border)",
+        }}
+      >
+        <h3
+          style={{
+            fontSize: 12.5,
+            fontWeight: 700,
+            letterSpacing: "0.06em",
+            textTransform: "uppercase",
+            color: "var(--primary)",
+            margin: 0,
+          }}
+        >
           Хавсралт файл
-        </span>
+        </h3>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           style={{
-            display: "inline-flex", alignItems: "center", gap: 6,
-            padding: "5px 12px", fontSize: 12, fontFamily: '"IBM Plex Sans", sans-serif',
-            border: "1px solid var(--color-border)", borderRadius: 20,
-            backgroundColor: "#fff", color: "var(--color-text-secondary)",
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 6,
+            padding: "5px 12px",
+            fontSize: 12,
+            fontWeight: 600,
+            border: "1px solid var(--border)",
+            borderRadius: 7,
+            backgroundColor: "var(--card)",
+            color: "var(--text2)",
             cursor: "pointer",
+            transition: "border-color 100ms, color 100ms",
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--primary)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--primary)";
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.borderColor = "var(--border)";
+            (e.currentTarget as HTMLButtonElement).style.color = "var(--text2)";
           }}
         >
           <Paperclip size={13} />
@@ -89,7 +122,7 @@ export default function AttachmentField({ entityId, entityType, files, onFilesCh
       </div>
 
       {existing.length === 0 && files.length === 0 && (
-        <p style={{ fontSize: 13, color: "var(--color-text-muted)", fontFamily: '"IBM Plex Sans", sans-serif', padding: "8px 0" }}>
+        <p style={{ fontSize: 13, color: "var(--text3)", padding: "8px 0", margin: 0, lineHeight: 1.5 }}>
           Хавсаргасан файл байхгүй
         </p>
       )}
@@ -97,16 +130,16 @@ export default function AttachmentField({ entityId, entityType, files, onFilesCh
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
         {existing.map((att) => (
           <div key={att.id} style={rowStyle}>
-            <FileText size={14} style={{ color: "var(--color-text-muted)", flexShrink: 0 }} />
+            <FileText size={14} style={{ color: "var(--text3)", flexShrink: 0 }} />
             <a
               href={fileUrl(att.url)}
               target="_blank"
               rel="noreferrer"
-              style={{ flex: 1, color: "var(--color-primary)", textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+              style={{ flex: 1, color: "var(--primary)", textDecoration: "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
             >
               {att.originalName}
             </a>
-            <span style={{ color: "var(--color-text-muted)", flexShrink: 0 }}>
+            <span style={{ color: "var(--text3)", flexShrink: 0 }}>
               {formatSize(att.size)}
             </span>
             <button
@@ -121,24 +154,24 @@ export default function AttachmentField({ entityId, entityType, files, onFilesCh
         ))}
 
         {files.map((file, i) => (
-          <div key={i} style={{ ...rowStyle, borderStyle: "dashed", borderColor: "var(--color-primary)" }}>
-            <FileText size={14} style={{ color: "var(--color-primary)", flexShrink: 0 }} />
-            <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--color-text-primary)" }}>
+          <div key={i} style={{ ...rowStyle, borderStyle: "dashed", borderColor: "var(--primary)" }}>
+            <FileText size={14} style={{ color: "var(--primary)", flexShrink: 0 }} />
+            <span style={{ flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "var(--text1)" }}>
               {file.name}
             </span>
-            <span style={{ color: "var(--color-text-muted)", flexShrink: 0 }}>
+            <span style={{ color: "var(--text3)", flexShrink: 0 }}>
               {formatSize(file.size)}
             </span>
             <button
               type="button"
               onClick={() => removeNew(i)}
-              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--color-text-muted)", padding: 2, display: "flex" }}
+              style={{ background: "none", border: "none", cursor: "pointer", color: "var(--text3)", padding: 2, display: "flex" }}
             >
               <X size={13} />
             </button>
           </div>
         ))}
       </div>
-    </div>
+    </section>
   );
 }

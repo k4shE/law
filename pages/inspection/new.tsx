@@ -9,6 +9,7 @@ import { isForbiddenError, getApiErrorMessage } from "@/lib/error-utils";
 import { useQueryClient } from "@tanstack/react-query";
 import { createInspection } from "@/lib/services/inspection.service";
 import { uploadAll } from "@/lib/services/attachment.service";
+import { useFilterStore } from "@/lib/filter-store";
 import FormPage from "@/components/common/FormPage";
 import FormActionBar from "@/components/common/FormActionBar";
 import InspectionSettingsForm from "@/components/inspection/InspectionSettingsForm";
@@ -18,6 +19,7 @@ function NewInspectionPage() {
   const router = useRouter();
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
+  const { orgId: filterOrgId } = useFilterStore();
   const allowed = can(user, "inspection", "create");
   const methods = useForm();
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,7 +36,29 @@ function NewInspectionPage() {
     setIsSubmitting(true);
     setError("");
     try {
-      const result = await createInspection(data as never);
+      // Form captures `membersRaw` (comma-separated) and `inspectedOrg` (free
+      // text label). Convert to API shape: members[] + orgId from context.
+      const formData = data as Record<string, unknown> & {
+        startDate?: string;
+        membersRaw?: string;
+        inspectedOrg?: string;
+      };
+      const orgId = user!.organizationId ?? (filterOrgId || undefined);
+      if (!orgId) {
+        setError("Байгууллага сонгогдоогүй байна. Дээд талын шүүлтүүрээс байгууллагаа сонгоно уу.");
+        setIsSubmitting(false);
+        return;
+      }
+      const members = formData.membersRaw
+        ? formData.membersRaw.split(",").map((s) => s.trim()).filter(Boolean)
+        : [];
+      const year = formData.startDate ? Number(formData.startDate.slice(0, 4)) : undefined;
+      // Drop fields the API doesn't accept.
+      const { membersRaw: _r, inspectedOrg: _i, ...rest } = formData;
+      void _r; void _i;
+      const payload = { ...rest, orgId, members, ...(year ? { year } : {}) } as never;
+
+      const result = await createInspection(payload);
       if (files.length > 0) await uploadAll(result.id, "inspection", files);
       qc.invalidateQueries({ queryKey: ["inspections"] });
       router.push("/inspection");
@@ -42,7 +66,7 @@ function NewInspectionPage() {
       setError(
         isForbiddenError(e)
           ? getApiErrorMessage(e) ?? "Шалгалт нэмэх эрх таньд байхгүй байна."
-          : "Шалгалт хадгалахад алдаа гарлаа. Бүх шаардлагатай талбарыг бөглөсөн эсэхийг шалгана уу."
+          : getApiErrorMessage(e) ?? "Шалгалт хадгалахад алдаа гарлаа. Бүх шаардлагатай талбарыг бөглөсөн эсэхийг шалгана уу."
       );
     } finally {
       setIsSubmitting(false);

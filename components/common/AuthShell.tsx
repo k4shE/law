@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { useThemeStore } from "@/lib/theme-store";
+import { useIsMobile } from "@/lib/useMediaQuery";
 
 export const FONT_INTER = '"Inter", "DM Sans", sans-serif';
 
@@ -449,6 +450,7 @@ export function AuthShell({
 }) {
   const theme = useThemeStore((s) => s.theme);
   const palette = getPalette(theme);
+  const isMobile = useIsMobile();
 
   return (
     <div
@@ -505,7 +507,7 @@ export function AuthShell({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          padding: 24,
+          padding: isMobile ? 16 : 24,
           position: "relative",
           zIndex: 1,
         }}
@@ -513,7 +515,7 @@ export function AuthShell({
         <div
           style={{
             width: "100%",
-            maxWidth: 860,
+            maxWidth: isMobile ? 440 : 860,
             background: palette.cardBg,
             backdropFilter: "blur(24px)",
             WebkitBackdropFilter: "blur(24px)",
@@ -521,11 +523,11 @@ export function AuthShell({
             border: `1px solid ${palette.cardBorder}`,
             boxShadow: palette.cardShadow,
             display: "grid",
-            gridTemplateColumns: "1fr 1fr",
+            gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr",
             overflow: "hidden",
           }}
         >
-          <div style={{ padding: "44px 48px", position: "relative" }}>
+          <div style={{ padding: isMobile ? "28px 24px" : "44px 48px", position: "relative" }}>
             <div
               style={{
                 position: "absolute",
@@ -568,7 +570,7 @@ export function AuthShell({
             {children(palette)}
           </div>
 
-          <BrandPanel palette={palette} />
+          {!isMobile && <BrandPanel palette={palette} />}
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 
 export interface Organization {
   id: string;
@@ -23,11 +23,12 @@ const ICON_BTN: React.CSSProperties = {
 
 interface Props {
   items: Organization[];
-  onEdit: (item: Organization) => void;
-  onDelete: (item: Organization) => void;
+  onView: (item: Organization) => void;
+  onEdit?: (item: Organization) => void;
+  onDelete?: (item: Organization) => void;
 }
 
-export default function OrganizationList({ items, onEdit, onDelete }: Props) {
+export default function OrganizationList({ items, onView, onEdit, onDelete }: Props) {
   return (
     <div style={{ overflowX: "auto" }}>
       <table className="striped-table">
@@ -43,7 +44,7 @@ export default function OrganizationList({ items, onEdit, onDelete }: Props) {
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id}>
+            <tr key={item.id} onClick={() => onView(item)} style={{ cursor: "pointer" }}>
               <td style={{ padding: "12px 16px", color: "var(--text1)" }}>
                 {item.name}
               </td>
@@ -81,17 +82,24 @@ export default function OrganizationList({ items, onEdit, onDelete }: Props) {
                   {item.active ? "Идэвхтэй" : "Идэвхгүй"}
                 </span>
               </td>
-              <td style={{ padding: "12px 12px", textAlign: "right" }}>
+              <td style={{ padding: "12px 12px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
                 <div
                   className="row-actions"
                   style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}
                 >
-                  <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
-                    <Pencil size={15} />
+                  <button onClick={() => onView(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Үзэх">
+                    <Eye size={15} />
                   </button>
-                  <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
-                    <Trash2 size={15} />
-                  </button>
+                  {onEdit && (
+                    <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
+                      <Pencil size={15} />
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
+                      <Trash2 size={15} />
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

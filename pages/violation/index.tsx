@@ -26,6 +26,8 @@ function ViolationIndexPage() {
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const editable = can(user, "violation", "create");
+  const canUpdate = can(user, "violation", "update");
+  const canDelete = can(user, "violation", "delete");
   const [view, setView] = useGridViewPreference("violation");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -74,15 +76,17 @@ function ViolationIndexPage() {
         ) : view === "list" ? (
           <ViolationList
             items={items}
-            onEdit={(item) => router.push(`/violation/${item.id}`)}
-            onDelete={setDeleting}
+            onView={(item) => router.push(`/violation/view/${item.id}`)}
+            onEdit={canUpdate ? (item) => router.push(`/violation/${item.id}`) : undefined}
+            onDelete={canDelete ? setDeleting : undefined}
           />
         ) : (
           <div style={{ padding: 20 }}>
             <ViolationGrid
               items={items}
-              onEdit={(item) => router.push(`/violation/${item.id}`)}
-              onDelete={setDeleting}
+              onView={(item) => router.push(`/violation/view/${item.id}`)}
+              onEdit={canUpdate ? (item) => router.push(`/violation/${item.id}`) : undefined}
+              onDelete={canDelete ? setDeleting : undefined}
             />
           </div>
         )}

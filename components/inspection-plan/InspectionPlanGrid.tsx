@@ -13,11 +13,12 @@ const TYPE_BADGE: Record<InspectionType, { bg: string; fg: string; dot: string }
 
 interface InspectionPlanGridProps {
   items: InspectionPlan[];
-  onEdit: (item: InspectionPlan) => void;
-  onDelete: (item: InspectionPlan) => void;
+  onView: (item: InspectionPlan) => void;
+  onEdit?: (item: InspectionPlan) => void;
+  onDelete?: (item: InspectionPlan) => void;
 }
 
-export default function InspectionPlanGrid({ items, onEdit, onDelete }: InspectionPlanGridProps) {
+export default function InspectionPlanGrid({ items, onView, onEdit, onDelete }: InspectionPlanGridProps) {
   return (
     <div
       style={{
@@ -28,8 +29,13 @@ export default function InspectionPlanGrid({ items, onEdit, onDelete }: Inspecti
     >
       {items.map((item) => {
         const badge = TYPE_BADGE[item.category] ?? TYPE_BADGE.planned;
+        const menu: { label: string; onClick: () => void; danger?: boolean }[] = [
+          { label: "Үзэх", onClick: () => onView(item) },
+        ];
+        if (onEdit) menu.push({ label: "Засах", onClick: () => onEdit(item) });
+        if (onDelete) menu.push({ label: "Устгах", onClick: () => onDelete(item), danger: true });
         return (
-          <Card key={item.id}>
+          <Card key={item.id} onClick={() => onView(item)}>
             <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
               <span
                 style={{
@@ -48,12 +54,9 @@ export default function InspectionPlanGrid({ items, onEdit, onDelete }: Inspecti
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: badge.dot }} />
                 {inspectionTypeLabel(item.category)}
               </span>
-              <EllipsisMenu
-                items={[
-                  { label: "Засах", onClick: () => onEdit(item) },
-                  { label: "Устгах", onClick: () => onDelete(item), danger: true },
-                ]}
-              />
+              <span onClick={(e) => e.stopPropagation()}>
+                <EllipsisMenu items={menu} />
+              </span>
             </div>
             <h3
               style={{

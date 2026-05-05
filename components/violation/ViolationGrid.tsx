@@ -5,11 +5,12 @@ import type { Violation } from "./ViolationList";
 
 interface ViolationGridProps {
   items: Violation[];
-  onEdit: (item: Violation) => void;
-  onDelete: (item: Violation) => void;
+  onView: (item: Violation) => void;
+  onEdit?: (item: Violation) => void;
+  onDelete?: (item: Violation) => void;
 }
 
-export default function ViolationGrid({ items, onEdit, onDelete }: ViolationGridProps) {
+export default function ViolationGrid({ items, onView, onEdit, onDelete }: ViolationGridProps) {
   return (
     <div
       style={{
@@ -18,18 +19,21 @@ export default function ViolationGrid({ items, onEdit, onDelete }: ViolationGrid
         gap: 16,
       }}
     >
-      {items.map((item) => (
-        <Card key={item.id}>
+      {items.map((item) => {
+        const menu: { label: string; onClick: () => void; danger?: boolean }[] = [
+          { label: "Үзэх", onClick: () => onView(item) },
+        ];
+        if (onEdit) menu.push({ label: "Засах", onClick: () => onEdit(item) });
+        if (onDelete) menu.push({ label: "Устгах", onClick: () => onDelete(item), danger: true });
+        return (
+        <Card key={item.id} onClick={() => onView(item)}>
           <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between" }}>
             <span style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text1)", lineHeight: 1.4 }}>
               {item.inspectedOrg}
             </span>
-            <EllipsisMenu
-              items={[
-                { label: "Засах", onClick: () => onEdit(item) },
-                { label: "Устгах", onClick: () => onDelete(item), danger: true },
-              ]}
-            />
+            <span onClick={(e) => e.stopPropagation()}>
+              <EllipsisMenu items={menu} />
+            </span>
           </div>
           <p
             style={{
@@ -63,7 +67,8 @@ export default function ViolationGrid({ items, onEdit, onDelete }: ViolationGrid
             {item.violatedLaw} · {item.article}
           </div>
         </Card>
-      ))}
+        );
+      })}
     </div>
   );
 }

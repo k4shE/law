@@ -93,8 +93,8 @@ function DonutChart({ segments, total }: { segments: TypeBreakdown[]; total: num
 }
 
 function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
-  const W = 720, H = 160;
-  const PAD = { t: 16, r: 12, b: 30, l: 28 };
+  const W = 1200, H = 300;
+  const PAD = { t: 18, r: 28, b: 46, l: 28 };
   const cW  = W - PAD.l - PAD.r;
   const cH  = H - PAD.t - PAD.b;
   const n   = data.length;
@@ -141,8 +141,8 @@ function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
         points={insLine}
         fill="none"
         stroke="#3b82f6"
-        strokeWidth={2}
-        strokeDasharray="7 4"
+        strokeWidth={3}
+        strokeDasharray="10 6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -151,7 +151,7 @@ function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
         points={vioLine}
         fill="none"
         stroke="#ef4444"
-        strokeWidth={2.5}
+        strokeWidth={3.5}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -160,34 +160,35 @@ function MonthlyChart({ data }: { data: MonthlyPoint[] }) {
         <g key={i}>
           {d.inspections > 0 && (
             <circle
-              cx={xOf(i)} cy={yOf(d.inspections)} r={4}
+              cx={xOf(i)} cy={yOf(d.inspections)} r={6}
               style={{ fill: "var(--card)" }}
               stroke="#3b82f6"
-              strokeWidth={2}
+              strokeWidth={2.5}
             />
           )}
           {d.violations > 0 && (
             <circle
-              cx={xOf(i)} cy={yOf(d.violations)} r={4.5}
+              cx={xOf(i)} cy={yOf(d.violations)} r={9}
               fill="#ef4444"
               style={{ stroke: "var(--card)" }}
-              strokeWidth={1.5}
+              strokeWidth={2}
             />
           )}
         </g>
       ))}
 
-      {data.map((d, i) => (
+      {data.map((_d, i) => (
         <text
           key={i}
           x={xOf(i)}
-          y={H - 6}
+          y={H - 14}
           textAnchor="middle"
-          fontSize={9}
+          fontSize={18}
+          fontWeight={500}
           fontFamily='"DM Sans", sans-serif'
           style={{ fill: "var(--text3)" }}
         >
-          {d.month}
+          {`${i + 1} сар`}
         </text>
       ))}
     </svg>
@@ -473,7 +474,7 @@ function DashboardPage() {
         </StatCard>
 
         <StatCard>
-          <CardHeader title="Шалгалтын төрөмж" sub={`${year} он`} />
+          <CardHeader title="Шалгалтын төрөл" sub={`${year} он`} />
           <div style={{ padding: "16px 20px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 12 }}>
               {isLoading ? (
@@ -545,10 +546,10 @@ function DashboardPage() {
         <div style={{ padding: "16px 20px 0", display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <div>
             <div style={{ fontSize: 14, fontWeight: 600, color: "var(--text1)", lineHeight: 1.4 }}>
-              Сарин дүн — {year}
+              Сар бүрээр — {year}
             </div>
             <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2, lineHeight: 1.4 }}>
-              Хяналт шалгалт ба зөрчлийн дамжмал
+              Хяналт шалгалт ба зөрчил
             </div>
           </div>
           <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
@@ -568,7 +569,7 @@ function DashboardPage() {
         </div>
         <div style={{ padding: "16px 20px 8px" }}>
           {isLoading ? (
-            <div style={{ height: 150, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text3)", fontSize: 13 }}>
+            <div style={{ height: 290, display: "flex", alignItems: "center", justifyContent: "center", color: "var(--text3)", fontSize: 13 }}>
               Ачааллаж байна...
             </div>
           ) : (

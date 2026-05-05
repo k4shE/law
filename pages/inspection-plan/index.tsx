@@ -26,6 +26,8 @@ function InspectionPlanIndexPage() {
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const editable = can(user, "inspection-plan", "create");
+  const canUpdate = can(user, "inspection-plan", "update");
+  const canDelete = can(user, "inspection-plan", "delete");
   const [view, setView] = useGridViewPreference("inspection-plan");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -74,15 +76,17 @@ function InspectionPlanIndexPage() {
         ) : view === "list" ? (
           <InspectionPlanList
             items={items}
-            onEdit={(item) => router.push(`/inspection-plan/${item.id}`)}
-            onDelete={setDeleting}
+            onView={(item) => router.push(`/inspection-plan/view/${item.id}`)}
+            onEdit={canUpdate ? (item) => router.push(`/inspection-plan/${item.id}`) : undefined}
+            onDelete={canDelete ? setDeleting : undefined}
           />
         ) : (
           <div style={{ padding: 20 }}>
             <InspectionPlanGrid
               items={items}
-              onEdit={(item) => router.push(`/inspection-plan/${item.id}`)}
-              onDelete={setDeleting}
+              onView={(item) => router.push(`/inspection-plan/view/${item.id}`)}
+              onEdit={canUpdate ? (item) => router.push(`/inspection-plan/${item.id}`) : undefined}
+              onDelete={canDelete ? setDeleting : undefined}
             />
           </div>
         )}

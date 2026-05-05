@@ -78,15 +78,17 @@ function OrganizationIndexPage() {
         ) : view === "list" ? (
           <OrganizationList
             items={items}
-            onEdit={(item) => router.push(`/organization/${item.id}`)}
-            onDelete={setDeleting}
+            onView={(item) => router.push(`/organization/view/${item.id}`)}
+            onEdit={editable ? (item) => router.push(`/organization/${item.id}`) : undefined}
+            onDelete={editable ? setDeleting : undefined}
           />
         ) : (
           <div style={{ padding: 20 }}>
             <OrganizationGrid
               items={items}
-              onEdit={(item) => router.push(`/organization/${item.id}`)}
-              onDelete={setDeleting}
+              onView={(item) => router.push(`/organization/view/${item.id}`)}
+              onEdit={editable ? (item) => router.push(`/organization/${item.id}`) : undefined}
+              onDelete={editable ? setDeleting : undefined}
             />
           </div>
         )}

@@ -7,6 +7,8 @@ interface FormPageProps {
   backHref?: string;
   children: React.ReactNode;
   maxWidth?: number;
+  /** Header-bar slot for primary actions (e.g. Edit button on a view page). */
+  actions?: React.ReactNode;
 }
 
 export default function FormPage({
@@ -15,6 +17,7 @@ export default function FormPage({
   backHref,
   children,
   maxWidth,
+  actions,
 }: FormPageProps) {
   const router = useRouter();
 
@@ -25,7 +28,7 @@ export default function FormPage({
 
   return (
     <div>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 24, flexWrap: "wrap" }}>
         <button
           onClick={handleBack}
           title="Буцах"
@@ -55,7 +58,7 @@ export default function FormPage({
           <ChevronLeft size={17} />
         </button>
 
-        <div>
+        <div style={{ flex: 1, minWidth: 0 }}>
           <h2
             style={{
               fontSize: 22,
@@ -81,6 +84,7 @@ export default function FormPage({
             </p>
           )}
         </div>
+        {actions && <div style={{ display: "flex", alignItems: "center", gap: 8 }}>{actions}</div>}
       </div>
 
       <div

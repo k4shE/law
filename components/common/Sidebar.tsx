@@ -3,56 +3,13 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useAuthStore } from "@/lib/auth-store";
 import { canSeeModule, ROLE_LABEL } from "@/lib/admin-access";
+import { useIsMobile } from "@/lib/useMediaQuery";
+import { NAV_GROUPS } from "@/lib/nav-modules";
 import {
-  LayoutDashboard,
-  ClipboardList,
-  AlertTriangle,
-  SearchCheck,
-  Building2,
-  Users,
-  Settings,
-  ScrollText,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
-
-interface NavItem {
-  href: string;
-  label: string;
-  icon: React.FC<{ size: number; strokeWidth: number }>;
-  module: string;
-}
-
-const GROUPS: { label?: string; items: NavItem[] }[] = [
-  {
-    items: [
-      { href: "/dashboard", label: "Дашбоард", icon: LayoutDashboard, module: "dashboard" },
-    ],
-  },
-  {
-    label: "ХЯНАЛТ ШАЛГАЛТ",
-    items: [
-      { href: "/inspection-plan", label: "Жилийн төлөвлөгөө", icon: ClipboardList, module: "inspection-plan" },
-    ],
-  },
-  {
-    label: "БҮРТГЭЛ",
-    items: [
-      { href: "/inspection",   label: "Хяналт шалгалт", icon: SearchCheck,   module: "inspection" },
-      { href: "/violation",    label: "Алдаа, зөрчил",  icon: AlertTriangle, module: "violation" },
-      { href: "/organization", label: "Байгууллага",    icon: Building2,     module: "organization" },
-    ],
-  },
-  {
-    label: "СИСТЕМ",
-    items: [
-      { href: "/users",           label: "Хэрэглэгч",           icon: Users,      module: "user" },
-      { href: "/audit-logs",      label: "Лог", icon: ScrollText, module: "audit-log" },
-      { href: "/system-settings", label: "Системийн тохиргоо",  icon: Settings,   module: "system-settings" },
-    ],
-  },
-];
 
 function NavLink({
   href,
@@ -60,18 +17,21 @@ function NavLink({
   icon: Icon,
   active,
   isOpen,
+  onClick,
 }: {
   href: string;
   label: string;
   icon: React.FC<{ size: number; strokeWidth: number }>;
   active: boolean;
   isOpen: boolean;
+  onClick?: () => void;
 }) {
   const [hovered, setHovered] = useState(false);
   return (
     <Link
       href={href}
       title={!isOpen ? label : undefined}
+      onClick={onClick}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
@@ -116,6 +76,16 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const { pathname } = useRouter();
   const user = useAuthStore((s) => s.user);
   const clearAuth = useAuthStore((s) => s.clearAuth);
+  const isMobile = useIsMobile();
+
+  // On mobile, "isOpen" = "drawer visible". On desktop, "isOpen" = "expanded".
+  // Mobile drawer is always 220 wide and slides in/out. Auto-close after
+  // navigating so the user lands on the chosen page without the drawer hanging
+  // around on top of it.
+  const desktopWidth = isOpen ? 220 : 62;
+  const mobileWidth  = 220;
+  const width        = isMobile ? mobileWidth : desktopWidth;
+  const drawerOpen   = isMobile ? isOpen : true;
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(href + "/");
@@ -130,14 +100,33 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
       .toUpperCase();
   }
 
+  function handleNav() {
+    if (isMobile && isOpen) onToggle();
+  }
+
   return (
+    <>
+      {/* Backdrop: only visible on mobile when drawer is open */}
+      {isMobile && drawerOpen && (
+        <div
+          onClick={onToggle}
+          aria-hidden="true"
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0,0,0,0.45)",
+            zIndex: 39,
+          }}
+        />
+      )}
     <aside
       style={{
         position: "fixed",
         top: 0,
         left: 0,
         height: "100vh",
-        width: isOpen ? 220 : 62,
+        width,
+        transform: isMobile && !drawerOpen ? "translateX(-100%)" : "translateX(0)",
         background: "var(--sidebar)",
         borderRight: "1px solid var(--sbBorder)",
         display: "flex",
@@ -145,7 +134,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         zIndex: 40,
         overflowY: "auto",
         overflowX: "hidden",
-        transition: "width 200ms",
+        transition: "width 200ms, transform 220ms cubic-bezier(0.4, 0, 0.2, 1)",
         flexShrink: 0,
       }}
     >
@@ -223,7 +212,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
 
       {/* Nav groups */}
       <nav style={{ flex: 1, padding: "8px 0" }}>
-        {GROUPS.map((group, gi) => {
+        {NAV_GROUPS.map((group, gi) => {
           const visibleItems = group.items.filter((it) => canSeeModule(user, it.module));
           if (visibleItems.length === 0) return null;
           return (
@@ -250,7 +239,8 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
                 label={label}
                 icon={Icon}
                 active={isActive(href)}
-                isOpen={isOpen}
+                isOpen={isOpen || isMobile}
+                onClick={handleNav}
               />
             ))}
           </div>
@@ -350,5 +340,6 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
         </div>
       )}
     </aside>
+    </>
   );
 }

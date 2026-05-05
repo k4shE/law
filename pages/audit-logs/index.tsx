@@ -20,7 +20,14 @@ const ACTION_LABELS: Record<string, string> = {
   DELETE: "Устгах",
   LOGIN: "Нэвтрэх",
   LOGOUT: "Гарах",
+  LOGIN_FAILED: "Нэвтрэлт амжилтгүй",
+  ACCESS_DENIED: "Зөвшөөрөлгүй хандалт",
+  SYSTEM_ERROR: "Системийн алдаа",
   PERMISSION_CHANGE: "Эрх өөрчлөх",
+  PASSWORD_CHANGE: "Нууц үг солих",
+  PASSWORD_RESET: "Нууц үг сэргээгдсэн",
+  PASSWORD_RESET_REQUEST: "Сэргээх хүсэлт",
+  PROFILE_UPDATE: "Профайл засах",
 };
 
 const RESOURCE_LABELS: Record<string, string> = {
@@ -30,6 +37,7 @@ const RESOURCE_LABELS: Record<string, string> = {
   "organization":    "Байгууллага",
   "user":            "Хэрэглэгч",
   "auth":            "Нэвтрэлт",
+  "http":            "HTTP",
   "role-module":     "Эрхийн матриц",
 };
 
@@ -45,7 +53,8 @@ const RESOURCE_OPTIONS = [
 
 function ActionBadge({ action }: { action: string }) {
   const color =
-    action === "DELETE" ? "var(--color-danger)" :
+    action === "DELETE" || action === "SYSTEM_ERROR" ? "var(--color-danger)" :
+    action === "LOGIN_FAILED" || action === "ACCESS_DENIED" ? "var(--color-danger)" :
     action === "CREATE" ? "var(--status-good)" :
     action === "UPDATE" ? "var(--status-warn)" :
     action === "LOGIN" || action === "LOGOUT" ? "var(--text2)" :

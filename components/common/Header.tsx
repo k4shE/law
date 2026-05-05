@@ -4,23 +4,31 @@ import { useAuthStore } from "@/lib/auth-store";
 import { isOrgScoped } from "@/lib/admin-access";
 import { useFilterStore, YEAR_OPTIONS } from "@/lib/filter-store";
 import { useThemeStore } from "@/lib/theme-store";
+import { useIsCompact, useIsMobile } from "@/lib/useMediaQuery";
 import { useQuery } from "@tanstack/react-query";
-import { Search, Download, LogOut, Moon, Sun } from "lucide-react";
+import { Search, Download, LogOut, Menu, Moon, Sun } from "lucide-react";
 import { listOrganizations } from "@/lib/services/organization.service";
 import { logout as apiLogout } from "@/lib/auth-api";
 import HeaderSelect from "./HeaderSelect";
+
+interface HeaderProps {
+  showMenuButton?: boolean;
+  onMenuClick?: () => void;
+}
 
 function initials(name: string) {
   return name.split(" ").slice(0, 2).map((w) => w[0] ?? "").join("").toUpperCase();
 }
 
-export default function Header() {
+export default function Header({ showMenuButton = false, onMenuClick }: HeaderProps = {}) {
   const router = useRouter();
   const { pathname } = router;
   const user = useAuthStore((s) => s.user);
   const clearAuth = useAuthStore((s) => s.clearAuth);
   const { year, orgId, setYear, setOrgId } = useFilterStore();
   const { theme, toggle } = useThemeStore();
+  const isMobile = useIsMobile();
+  const isCompact = useIsCompact();
 
   // Org-scoped roles (org_admin, user) shouldn't see the picker — their data is
   // already pinned to their own org server-side. Pin the filter to match so
@@ -60,16 +68,41 @@ export default function Header() {
         display: "flex",
         alignItems: "center",
         justifyContent: "space-between",
-        padding: "0 20px",
+        padding: isMobile ? "0 12px" : "0 20px",
         flexShrink: 0,
         position: "sticky",
         top: 0,
         zIndex: 30,
-        gap: 12,
+        gap: isMobile ? 8 : 12,
       }}
     >
-      {/* Search */}
-      <div style={{ position: "relative", flex: "0 0 260px" }}>
+      {/* Mobile hamburger — opens the sidebar drawer */}
+      {showMenuButton && (
+        <button
+          type="button"
+          onClick={onMenuClick}
+          aria-label="Цэс нээх"
+          style={{
+            width: 36,
+            height: 36,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            border: "1px solid var(--border)",
+            borderRadius: 7,
+            backgroundColor: "var(--inputBg)",
+            color: "var(--text1)",
+            cursor: "pointer",
+            flexShrink: 0,
+          }}
+        >
+          <Menu size={16} />
+        </button>
+      )}
+
+      {/* Search — hidden on compact (<640) to save space */}
+      {!isCompact && (
+      <div style={{ position: "relative", flex: isMobile ? "1 1 0" : "0 0 260px", minWidth: 0 }}>
         <Search
           size={14}
           style={{
@@ -127,19 +160,22 @@ export default function Header() {
           /
         </kbd>
       </div>
+      )}
 
       {/* Right controls */}
       <div style={{ display: "flex", alignItems: "center", gap: 8, marginLeft: "auto" }}>
-        {/* Year */}
+        {/* Year — hidden on compact */}
+        {!isCompact && (
         <HeaderSelect
           width={110}
           value={String(year)}
           onChange={(v) => setYear(Number(v))}
           options={YEAR_OPTIONS.map((o) => ({ value: String(o.value), label: o.label }))}
         />
+        )}
 
-        {/* Org — only sysadmin / inspector can switch */}
-        {showOrgPicker && (
+        {/* Org — only sysadmin / inspector can switch, hidden on compact */}
+        {showOrgPicker && !isCompact && (
           <HeaderSelect
             width={180}
             value={orgId}
@@ -152,14 +188,17 @@ export default function Header() {
           />
         )}
 
-        {/* Export */}
+        {/* Export — icon-only on compact */}
         <button
           onClick={handleExport}
+          title="Экспорт"
           style={{
             height: 32,
-            padding: "0 12px",
+            width: isCompact ? 32 : undefined,
+            padding: isCompact ? 0 : "0 12px",
             display: "flex",
             alignItems: "center",
+            justifyContent: "center",
             gap: 6,
             border: "1px solid var(--border)",
             borderRadius: 7,
@@ -170,6 +209,7 @@ export default function Header() {
             lineHeight: 1.4,
             cursor: "pointer",
             whiteSpace: "nowrap",
+            flexShrink: 0,
             transition: "border-color 100ms, color 100ms",
           }}
           onMouseEnter={(e) => {
@@ -182,7 +222,7 @@ export default function Header() {
           }}
         >
           <Download size={13} />
-          Экспорт
+          {!isCompact && "Экспорт"}
         </button>
 
         {/* Dark mode toggle */}
@@ -241,6 +281,7 @@ export default function Header() {
             >
               {initials(user.fullName)}
             </button>
+            {!isCompact && (
             <button
               onClick={handleLogout}
               title="Гарах"
@@ -269,6 +310,7 @@ export default function Header() {
             >
               <LogOut size={13} />
             </button>
+            )}
           </div>
         )}
       </div>

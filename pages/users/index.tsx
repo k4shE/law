@@ -21,6 +21,7 @@ function UsersIndexPage() {
   const qc = useQueryClient();
   const me = useAuthStore((s) => s.user);
   const canCreate = can(me, "user", "create");
+  const canUpdate = can(me, "user", "update");
   const canDelete = can(me, "user", "delete");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -78,7 +79,8 @@ function UsersIndexPage() {
         ) : (
           <UserList
             items={items}
-            onEdit={(item) => router.push(`/users/${item.id}`)}
+            onView={(item) => router.push(`/users/view/${item.id}`)}
+            onEdit={canUpdate ? (item) => router.push(`/users/${item.id}`) : undefined}
             onDelete={canDelete ? setDeleting : undefined}
           />
         )}

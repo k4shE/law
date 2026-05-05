@@ -35,8 +35,18 @@ export default function LoginPage() {
       const next =
         typeof router.query.next === "string" ? router.query.next : "/dashboard";
       router.replace(next);
-    } catch {
-      setError("Нэвтрэх нэр эсвэл нууц үг буруу байна.");
+    } catch (err) {
+      // Distinguish wrong-credentials (401) from network/CORS/server failures.
+      // axios surfaces the response on err.response; missing means the request
+      // never reached the backend.
+      const e = err as { response?: { status?: number }; message?: string; code?: string };
+      if (e?.response?.status === 401) {
+        setError("Нэвтрэх нэр эсвэл нууц үг буруу байна.");
+      } else if (!e?.response) {
+        setError("Сервертэй холбогдож чадсангүй. Сүлжээгээ шалгана уу.");
+      } else {
+        setError(`Серверийн алдаа (${e.response.status}). Дараа дахин оролдоно уу.`);
+      }
     } finally {
       setLoading(false);
     }

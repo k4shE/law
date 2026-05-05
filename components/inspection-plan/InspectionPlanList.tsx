@@ -1,5 +1,5 @@
 import { format } from "date-fns";
-import { Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { inspectionTypeLabel, type InspectionType } from "@/lib/status";
 import type { InspectionPlanRecord } from "@/lib/services/inspection-plan.service";
 
@@ -26,11 +26,12 @@ const ICON_BTN: React.CSSProperties = {
 
 interface Props {
   items: InspectionPlanRecord[];
-  onEdit: (item: InspectionPlanRecord) => void;
-  onDelete: (item: InspectionPlanRecord) => void;
+  onView: (item: InspectionPlanRecord) => void;
+  onEdit?: (item: InspectionPlanRecord) => void;
+  onDelete?: (item: InspectionPlanRecord) => void;
 }
 
-export default function InspectionPlanList({ items, onEdit, onDelete }: Props) {
+export default function InspectionPlanList({ items, onView, onEdit, onDelete }: Props) {
   return (
     <div style={{ overflowX: "auto" }}>
       <table className="striped-table">
@@ -49,7 +50,7 @@ export default function InspectionPlanList({ items, onEdit, onDelete }: Props) {
           {items.map((item) => {
             const badge = TYPE_BADGE[item.category] ?? { dot: "var(--text3)", color: "var(--text2)" };
             return (
-              <tr key={item.id}>
+              <tr key={item.id} onClick={() => onView(item)} style={{ cursor: "pointer" }}>
                 <td style={{ padding: "12px 16px", color: "var(--text3)", fontFamily: "monospace" }}>
                   {item.number}
                 </td>
@@ -71,17 +72,24 @@ export default function InspectionPlanList({ items, onEdit, onDelete }: Props) {
                 <td style={{ padding: "12px 16px", color: "var(--text2)" }}>
                   {item.responsibleUnit}
                 </td>
-                <td style={{ padding: "12px 12px", textAlign: "right" }}>
+                <td style={{ padding: "12px 12px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
                   <div
                     className="row-actions"
                     style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}
                   >
-                    <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
-                      <Pencil size={15} />
+                    <button onClick={() => onView(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Үзэх">
+                      <Eye size={15} />
                     </button>
-                    <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
-                      <Trash2 size={15} />
-                    </button>
+                    {onEdit && (
+                      <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
+                        <Pencil size={15} />
+                      </button>
+                    )}
+                    {onDelete && (
+                      <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
+                        <Trash2 size={15} />
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

@@ -1,4 +1,4 @@
-import { Pencil, Trash2 } from "lucide-react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { formatMoney } from "@/lib/utils";
 import type { ViolationRecord } from "@/lib/services/violation.service";
 
@@ -18,11 +18,12 @@ const ICON_BTN: React.CSSProperties = {
 
 interface Props {
   items: ViolationRecord[];
-  onEdit: (item: ViolationRecord) => void;
-  onDelete: (item: ViolationRecord) => void;
+  onView: (item: ViolationRecord) => void;
+  onEdit?: (item: ViolationRecord) => void;
+  onDelete?: (item: ViolationRecord) => void;
 }
 
-export default function ViolationList({ items, onEdit, onDelete }: Props) {
+export default function ViolationList({ items, onView, onEdit, onDelete }: Props) {
   return (
     <div style={{ overflowX: "auto" }}>
       <table className="striped-table">
@@ -38,7 +39,7 @@ export default function ViolationList({ items, onEdit, onDelete }: Props) {
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id}>
+            <tr key={item.id} onClick={() => onView(item)} style={{ cursor: "pointer" }}>
               <td style={{ padding: "12px 16px", color: "var(--text1)" }}>
                 {item.inspectedOrg}
               </td>
@@ -58,17 +59,24 @@ export default function ViolationList({ items, onEdit, onDelete }: Props) {
                 </div>
                 <div style={{ fontSize: 12, color: "var(--text3)", marginTop: 2 }}>{item.article}</div>
               </td>
-              <td style={{ padding: "12px 12px", textAlign: "right" }}>
+              <td style={{ padding: "12px 12px", textAlign: "right" }} onClick={(e) => e.stopPropagation()}>
                 <div
                   className="row-actions"
                   style={{ display: "flex", gap: 4, justifyContent: "flex-end", alignItems: "center" }}
                 >
-                  <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
-                    <Pencil size={15} />
+                  <button onClick={() => onView(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Үзэх">
+                    <Eye size={15} />
                   </button>
-                  <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
-                    <Trash2 size={15} />
-                  </button>
+                  {onEdit && (
+                    <button onClick={() => onEdit(item)} style={{ ...ICON_BTN, color: "var(--text2)" }} title="Засах">
+                      <Pencil size={15} />
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button onClick={() => onDelete(item)} style={{ ...ICON_BTN, color: "var(--color-danger)" }} title="Устгах">
+                      <Trash2 size={15} />
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>

@@ -168,6 +168,9 @@ html, body {
   color: var(--text1);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Off-canvas drawer uses transform to slide off-screen; prevent the body
+     itself from picking up phantom horizontal scroll on mobile. */
+  overflow-x: hidden;
 }
 
 /* Form controls inherit theme typography by default */

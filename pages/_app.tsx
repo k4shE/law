@@ -84,7 +84,7 @@ export default function MyApp({ Component, pageProps }: AppProps) {
             flex: 1,
             display: "flex",
             flexDirection: "column",
-            minHeight: "100vh",
+            height: "100vh",
             minWidth: 0,
             overflow: "hidden",
           }}
